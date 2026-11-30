@@ -28,10 +28,11 @@ export default {
       watch: ["cloud/**"],
     },
   },
-  // Stripe events for revenue analytics from the box's shared "gpthotline" source (metadata.app = reelbird,
-  // or the reelbird product for objects with no tag). No path: they stay on the box; billing keeps its own webhook.
+  // Stripe events from the box's shared "gpthotline" source (metadata.app = reelbird, or the reelbird product
+  // for objects with no tag): revenue analytics on the box, and delivered to /stripe/event for billing.
+  // Billing also keeps its old Stripe webhook (/stripe/webhook) until that endpoint is deleted.
   hooks: {
-    stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"] },
+    stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"], path: "/stripe/event" },
   },
   services: {
     analytics: { attribution: {} },

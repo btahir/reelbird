@@ -18,6 +18,8 @@ type Q = postgres.Sql | postgres.TransactionSql;
 
 export const billing = {
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() || null,
+  /** The Tiffin box's signing secret: it signs the Stripe events it forwards to /stripe/event (Tiffin-Signature). */
+  tiffinSigningSecret: process.env.TIFFIN_QUEUE_SIGNING_SECRET?.trim() || null,
   /** Restricted key for creating branded Checkout Sessions. Without it, /upgrade uses the Payment Link. */
   secretKey: process.env.STRIPE_SECRET_KEY?.trim() || null,
   /** The $5/month Reelbird Pro price. */
@@ -135,15 +137,18 @@ async function checkoutCompleted(q: Q, session: Obj) {
   await recompute(session.customer, q);
 }
 
-export async function webhook(c: Context) {
-  if (!billing.webhookSecret) return c.text("Billing isn't configured.", 503);
-  const payload = await c.req.text();
-  if (!verifySignature(payload, c.req.header("stripe-signature"), billing.webhookSecret)) return c.text("Bad signature", 400);
-  const event = JSON.parse(payload) as { id: string; type: string; created?: number; data: { object: Obj } };
+export type StripeEvent = { id: string; type: string; created?: number; data: { object: Obj } };
+
+/**
+ * Applies one Stripe event. Both routes call this: the old Stripe endpoint (/stripe/webhook) and the
+ * Tiffin box's hooks inbox (/stripe/event). Each event id is recorded once, so the same event arriving
+ * through both is applied once. Returns true when it had been applied already.
+ */
+export async function applyStripeEvent(event: StripeEvent): Promise<boolean> {
   const eventAt = new Date((typeof event.created === "number" ? event.created : Date.now() / 1000) * 1000);
   // Recording the event and applying it commit together: if either fails (or the process dies),
   // neither happened and Stripe's retry does the whole thing again.
-  const duplicate = await sql.begin(async (tx) => {
+  return sql.begin(async (tx) => {
     const fresh = await tx`insert into stripe_events (id) values (${event.id}) on conflict do nothing returning 1`;
     if (!fresh.length) return true;
     const o = event.data.object;
@@ -161,6 +166,35 @@ export async function webhook(c: Context) {
     }
     return false;
   });
+}
+
+/** POST /stripe/webhook: the old Stripe endpoint, verified with Stripe's signature. */
+export async function webhook(c: Context) {
+  if (!billing.webhookSecret) return c.text("Billing isn't configured.", 503);
+  const payload = await c.req.text();
+  if (!verifySignature(payload, c.req.header("stripe-signature"), billing.webhookSecret)) return c.text("Bad signature", 400);
+  const duplicate = await applyStripeEvent(JSON.parse(payload) as StripeEvent);
+  return c.json(duplicate ? { received: true, duplicate: true } : { received: true });
+}
+
+/**
+ * POST /stripe/event: the Tiffin box's hooks inbox. The box has checked Stripe's signature and routed the
+ * event here by metadata.app (or product). Its envelope is signed with the box's secret, which uses the
+ * same header format as Stripe's, so verifySignature checks it too. 489 tells the box not to retry a
+ * delivery with no event; 500 (a thrown error) makes it retry later.
+ */
+export async function stripeEvent(c: Context) {
+  if (!billing.tiffinSigningSecret) return c.text("Billing isn't configured.", 503);
+  const payload = await c.req.text();
+  if (!verifySignature(payload, c.req.header("tiffin-signature"), billing.tiffinSigningSecret)) return c.text("Bad signature", 401);
+  let event: StripeEvent | undefined;
+  try {
+    event = (JSON.parse(payload) as { event?: StripeEvent }).event;
+  } catch {
+    event = undefined;
+  }
+  if (!event?.id || !event.type) return new Response(null, { status: 489 });
+  const duplicate = await applyStripeEvent(event);
   return c.json(duplicate ? { received: true, duplicate: true } : { received: true });
 }
 

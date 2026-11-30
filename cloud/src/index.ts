@@ -8,7 +8,7 @@ import { credentials, deleteShare, limits, listShares, measureRecent, purgeDelet
 import { serveShare } from "./gateway";
 import { ingest, VIEWER_SCRIPT } from "./events";
 import { shareStats } from "./stats";
-import { billing, createCheckoutURL, linkOnSignIn, portalURL, subscriptionState, upgradeURL, webhook } from "./billing";
+import { billing, createCheckoutURL, linkOnSignIn, portalURL, stripeEvent, subscriptionState, upgradeURL, webhook } from "./billing";
 import * as pages from "./pages";
 import { asset, serveAsset } from "./assets";
 import { canSendMail, sendMail } from "./mail";
@@ -170,7 +170,10 @@ app.post("/account/macs/:id/revoke", async (c) => {
 
 // MARK: Billing (branded Stripe Checkout, Payment Link fallback, webhook, no-code customer portal)
 
+// Kept until the old Stripe endpoint is deleted, then remove this route and STRIPE_WEBHOOK_SECRET.
 app.post("/stripe/webhook", webhook);
+// The Tiffin box's hooks inbox: the same events, signed by the box (TIFFIN_QUEUE_SIGNING_SECRET).
+app.post("/stripe/event", stripeEvent);
 
 app.get("/upgrade", async (c) => {
   const user = await auth.webUser(c);

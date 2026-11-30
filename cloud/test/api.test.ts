@@ -366,6 +366,7 @@ test("/upgrade asks Stripe for a Reelbird-branded Checkout Session; checkouts fr
   expect(p.get("client_reference_id")).toBe("00000000-0000-4000-8000-000000000001");
   expect(p.get("customer_email")).toBe("gil@example.com");
   expect(p.get("metadata[app]")).toBe("reelbird");
+  expect(p.get("subscription_data[metadata][app]")).toBe("reelbird");
   expect(p.get("success_url")).toBe(`${base}/account?welcome=pro&session_id={CHECKOUT_SESSION_ID}`);
   expect(p.get("branding_settings[display_name]")).toBe("Reelbird");
   expect(p.get("branding_settings[icon][url]")).toMatch(new RegExp(`^${base}/assets/icon-512`));
@@ -416,6 +417,43 @@ test("webhooks: bad signatures are refused, repeats are ignored", async () => {
   const again = await stripeEvent("customer.subscription.updated", sub("sub_erin", "cus_erin", "active"), "evt_same");
   expect(again.status).toBe(200);
   expect(await (await stripeEvent("customer.subscription.updated", sub("sub_erin", "cus_erin", "canceled"), "evt_same")).json()).toMatchObject({ duplicate: true });
+});
+
+// The Tiffin box delivers the same Stripe events to /stripe/event, in a box-signed envelope.
+const tiffinDelivery = (event: object, secret = process.env.TIFFIN_QUEUE_SIGNING_SECRET!) => {
+  const body = JSON.stringify({ id: "hook_" + crypto.randomUUID(), source: "gpthotline", provider: "stripe", eventId: (event as { id: string }).id,
+    type: (event as { type: string }).type, receivedAt: new Date().toISOString(), routing: { key: "reelbird", via: "metadata" }, event });
+  return call("/stripe/event", { method: "POST", body, headers: { "tiffin-signature": signPayload(body, secret), "content-type": "application/json" } });
+};
+
+test("hooks inbox: a box-signed event is applied; the same event through the old endpoint is a duplicate", async () => {
+  const ivy = await appLogin("ivy@example.com");
+  const q = db();
+  const [u] = await q`select id from users where email = 'ivy@example.com'`;
+  await q.end();
+  // Checkout links Ivy's account to the customer and makes her Pro (sent to the new route, signed by the box).
+  const checkoutEvent = { id: "evt_ivy_checkout", type: "checkout.session.completed", created: 7000,
+    data: { object: checkout("cus_ivy", "sub_ivy", { client_reference_id: u!.id, metadata: { app: "reelbird", plan: "pro" } }) } };
+  expect((await tiffinDelivery(checkoutEvent)).status).toBe(200);
+  expect(await plan(ivy.token)).toBe("pro");
+  // One cancellation, delivered once through each route: applied once, and the plan follows it.
+  const cancel = { id: "evt_ivy_cancel", type: "customer.subscription.deleted", created: 7001, data: { object: sub("sub_ivy", "cus_ivy", "canceled") } };
+  expect(await (await tiffinDelivery(cancel)).json()).toEqual({ received: true });
+  expect(await (await stripeEvent("customer.subscription.deleted", cancel.data.object, cancel.id)).json()).toMatchObject({ duplicate: true });
+  expect(await plan(ivy.token)).toBe("free");
+  // Sent again through the box, it is still a duplicate.
+  expect(await (await tiffinDelivery(cancel)).json()).toMatchObject({ duplicate: true });
+});
+
+test("hooks inbox: refuses Stripe's signature and bad box signatures, and stops retries for a delivery with no event", async () => {
+  const payload = JSON.stringify({ id: "hook_x", event: { id: "evt_nope", type: "customer.subscription.created", data: { object: sub("sub_n", "cus_n", "active") } } });
+  // Stripe's signature is not the box's: this route checks the box only.
+  const stripeSigned = await call("/stripe/event", { method: "POST", body: payload, headers: { "tiffin-signature": signPayload(payload, process.env.STRIPE_WEBHOOK_SECRET!) } });
+  expect(stripeSigned.status).toBe(401);
+  expect((await tiffinDelivery(JSON.parse(payload).event, "wrong")).status).toBe(401);
+  const noEvent = JSON.stringify({ id: "hook_empty" });
+  const r = await call("/stripe/event", { method: "POST", body: noEvent, headers: { "tiffin-signature": signPayload(noEvent, process.env.TIFFIN_QUEUE_SIGNING_SECRET!) } });
+  expect(r.status).toBe(489);
 });
 
 test("pages: brand assets are served with long caching; the home page sends signed-in people to their links", async () => {
