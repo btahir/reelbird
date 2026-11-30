@@ -32,7 +32,7 @@ export default {
   // for objects with no tag): revenue analytics on the box, and delivered to /stripe/event for billing.
   // Billing also keeps its old Stripe webhook (/stripe/webhook) until that endpoint is deleted.
   hooks: {
-    stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"], path: "/stripe/event" },
+    stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"], app: "cloud", path: "/stripe/event" },
   },
   services: {
     analytics: { attribution: {} },
