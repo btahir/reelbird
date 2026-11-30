@@ -8,7 +8,7 @@ import { credentials, deleteShare, limits, listShares, measureRecent, purgeDelet
 import { serveShare } from "./gateway";
 import { ingest, VIEWER_SCRIPT } from "./events";
 import { shareStats } from "./stats";
-import { billing, createCheckoutURL, linkOnSignIn, portalURL, stripeEvent, subscriptionState, upgradeURL, webhook } from "./billing";
+import { billing, createCheckoutURL, linkOnSignIn, portalURL, stripeEvent, subscriptionState, upgradeURL } from "./billing";
 import * as pages from "./pages";
 import { asset, serveAsset } from "./assets";
 import { canSendMail, sendMail } from "./mail";
@@ -168,10 +168,8 @@ app.post("/account/macs/:id/revoke", async (c) => {
   return c.redirect("/account#macs");
 });
 
-// MARK: Billing (branded Stripe Checkout, Payment Link fallback, webhook, no-code customer portal)
+// MARK: Billing (branded Stripe Checkout, Payment Link fallback, hooks inbox, no-code customer portal)
 
-// Kept until the old Stripe endpoint is deleted, then remove this route and STRIPE_WEBHOOK_SECRET.
-app.post("/stripe/webhook", webhook);
 // The Tiffin box's hooks inbox: the same events, signed by the box (TIFFIN_QUEUE_SIGNING_SECRET).
 app.post("/stripe/event", stripeEvent);
 
@@ -319,5 +317,5 @@ if (import.meta.main) {
   setInterval(() => measureRecent().catch((e) => console.error("measure:", e)), 5 * 60_000);
   setInterval(() => purgeDeleted().then(auth.cleanUp).catch((e) => console.error("purge:", e)), 5 * 60_000);
   const server = Bun.serve({ port: config.port, fetch: (req, srv) => app.fetch(req, { server: srv }) });
-  console.log(`Reelbird Cloud on ${config.publicURL} (port ${server.port}${config.dev ? ", DEV" : ""}${billing.webhookSecret ? "" : ", billing off: no STRIPE_WEBHOOK_SECRET"})`);
+  console.log(`Reelbird Cloud on ${config.publicURL} (port ${server.port}${config.dev ? ", DEV" : ""}${billing.tiffinSigningSecret ? "" : ", billing off: no TIFFIN_QUEUE_SIGNING_SECRET"})`);
 }

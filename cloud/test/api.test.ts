@@ -279,8 +279,7 @@ test("signing out revokes the app token", async () => {
 // MARK: Billing
 
 const stripeEvent = async (type: string, object: object, id = "evt_" + crypto.randomUUID().replaceAll("-", "")) => {
-  const payload = JSON.stringify({ id, type, data: { object } });
-  return call("/stripe/webhook", { method: "POST", body: payload, headers: { "stripe-signature": signPayload(payload, process.env.STRIPE_WEBHOOK_SECRET!), "content-type": "application/json" } });
+  return tiffinDelivery({ id, type, data: { object } });
 };
 const PRO = "prod_VTSee5NkgzYUpl", PRO_LINK = "plink_1USVjtBbj7zje3qW3ZISlMYw", DONATION = "prod_VKMxHgIqwzOiCj";
 const sub = (id: string, customer: string, status: string, product = PRO) => ({
@@ -410,10 +409,10 @@ test("a payment made before signing up turns into Pro at sign-in", async () => {
   expect(await plan(erin.token)).toBe("pro");
 });
 
-test("webhooks: bad signatures are refused, repeats are ignored", async () => {
-  const payload = JSON.stringify({ id: "evt_forged", type: "customer.subscription.created", data: { object: sub("sub_f", "cus_f", "active") } });
-  const forged = await call("/stripe/webhook", { method: "POST", body: payload, headers: { "stripe-signature": signPayload(payload, "wrong") } });
-  expect(forged.status).toBe(400);
+test("billing events: the old Stripe route is gone, bad signatures are refused, repeats are ignored", async () => {
+  const forgedEvent = { id: "evt_forged", type: "customer.subscription.created", data: { object: sub("sub_f", "cus_f", "active") } };
+  expect((await call("/stripe/webhook", { method: "POST", body: JSON.stringify(forgedEvent) })).status).toBe(404);
+  expect((await tiffinDelivery(forgedEvent, "wrong")).status).toBe(401);
   const again = await stripeEvent("customer.subscription.updated", sub("sub_erin", "cus_erin", "active"), "evt_same");
   expect(again.status).toBe(200);
   expect(await (await stripeEvent("customer.subscription.updated", sub("sub_erin", "cus_erin", "canceled"), "evt_same")).json()).toMatchObject({ duplicate: true });
@@ -426,7 +425,7 @@ const tiffinDelivery = (event: object, secret = process.env.TIFFIN_QUEUE_SIGNING
   return call("/stripe/event", { method: "POST", body, headers: { "tiffin-signature": signPayload(body, secret), "content-type": "application/json" } });
 };
 
-test("hooks inbox: a box-signed event is applied; the same event through the old endpoint is a duplicate", async () => {
+test("hooks inbox: a box-signed event is applied; the same event again is a duplicate", async () => {
   const ivy = await appLogin("ivy@example.com");
   const q = db();
   const [u] = await q`select id from users where email = 'ivy@example.com'`;
@@ -436,7 +435,7 @@ test("hooks inbox: a box-signed event is applied; the same event through the old
     data: { object: checkout("cus_ivy", "sub_ivy", { client_reference_id: u!.id, metadata: { app: "reelbird", plan: "pro" } }) } };
   expect((await tiffinDelivery(checkoutEvent)).status).toBe(200);
   expect(await plan(ivy.token)).toBe("pro");
-  // One cancellation, delivered once through each route: applied once, and the plan follows it.
+  // One cancellation, delivered twice: applied once, and the plan follows it.
   const cancel = { id: "evt_ivy_cancel", type: "customer.subscription.deleted", created: 7001, data: { object: sub("sub_ivy", "cus_ivy", "canceled") } };
   expect(await (await tiffinDelivery(cancel)).json()).toEqual({ received: true });
   expect(await (await stripeEvent("customer.subscription.deleted", cancel.data.object, cancel.id)).json()).toMatchObject({ duplicate: true });
@@ -448,7 +447,7 @@ test("hooks inbox: a box-signed event is applied; the same event through the old
 test("hooks inbox: refuses Stripe's signature and bad box signatures, and stops retries for a delivery with no event", async () => {
   const payload = JSON.stringify({ id: "hook_x", event: { id: "evt_nope", type: "customer.subscription.created", data: { object: sub("sub_n", "cus_n", "active") } } });
   // Stripe's signature is not the box's: this route checks the box only.
-  const stripeSigned = await call("/stripe/event", { method: "POST", body: payload, headers: { "tiffin-signature": signPayload(payload, process.env.STRIPE_WEBHOOK_SECRET!) } });
+  const stripeSigned = await call("/stripe/event", { method: "POST", body: payload, headers: { "tiffin-signature": signPayload(payload, ["whsec", "test", "reelbird"].join("_")) } });
   expect(stripeSigned.status).toBe(401);
   expect((await tiffinDelivery(JSON.parse(payload).event, "wrong")).status).toBe(401);
   const noEvent = JSON.stringify({ id: "hook_empty" });
@@ -541,8 +540,7 @@ test("billing: an older event can't undo a newer one; a failed event leaves no t
   const [u] = await q`select id from users where email = 'hal@example.com'`;
   await q.end();
   const event = (type: string, object: object, created: number, id = "evt_" + crypto.randomUUID().replaceAll("-", "")) => {
-    const payload = JSON.stringify({ id, type, created, data: { object } });
-    return call("/stripe/webhook", { method: "POST", body: payload, headers: { "stripe-signature": signPayload(payload, process.env.STRIPE_WEBHOOK_SECRET!) } });
+    return tiffinDelivery({ id, type, created, data: { object } });
   };
   await event("checkout.session.completed", checkout("cus_hal", "sub_hal", { client_reference_id: u!.id }), 1000);
   await event("customer.subscription.created", sub("sub_hal", "cus_hal", "active"), 1001);
@@ -587,7 +585,7 @@ test("report page, readiness, and sign-in rate limits", async () => {
   // A spoofed first entry doesn't dodge it: the proxy's (last) entry is the one that counts.
   const spoofed = await call("/api/device", { ...json({}), headers: { "x-forwarded-for": "10.9.9.9, 192.0.2.99", "content-type": "application/json" } });
   expect(spoofed.status).toBe(429);
-  expect((await call("/stripe/webhook", { method: "POST", body: "x".repeat(300 * 1024) })).status).toBe(413);
+  expect((await call("/stripe/event", { method: "POST", body: "x".repeat(300 * 1024) })).status).toBe(413);
 });
 
 test("deleting a link deletes its view records; an operator takedown does the same", async () => {
@@ -640,8 +638,7 @@ test("same-second subscription events: the later stage wins", async () => {
   const [u] = await q`select id from users where email = 'lee@example.com'`;
   await q.end();
   const event = (type: string, object: object, created: number) => {
-    const payload = JSON.stringify({ id: "evt_" + crypto.randomUUID().replaceAll("-", ""), type, created, data: { object } });
-    return call("/stripe/webhook", { method: "POST", body: payload, headers: { "stripe-signature": signPayload(payload, process.env.STRIPE_WEBHOOK_SECRET!) } });
+    return tiffinDelivery({ id: "evt_" + crypto.randomUUID().replaceAll("-", ""), type, created, data: { object } });
   };
   await event("checkout.session.completed", checkout("cus_lee", "sub_lee", { client_reference_id: u!.id }), 5000);
   await event("customer.subscription.updated", sub("sub_lee", "cus_lee", "active"), 5001);

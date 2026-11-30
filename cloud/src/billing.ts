@@ -1,7 +1,7 @@
 // Stripe billing without an SDK. /upgrade opens a Reelbird-branded Checkout Session ($5/month Pro) made
 // with a restricted key (STRIPE_SECRET_KEY, Checkout Sessions write): the Stripe account is shared, and a
 // Payment Link would show the account's own name. Without the key, or when Stripe errors, /upgrade uses
-// the Pro Payment Link instead. Stripe's webhooks tell us who pays, and Stripe's no-code customer portal
+// the Pro Payment Link instead. Stripe's events, delivered by the Tiffin box, tell us who pays, and Stripe's no-code customer portal
 // handles cancelling.
 //
 // Pro = an active (or trialing) subscription to the Reelbird Pro product. Nothing else on the Stripe
@@ -17,7 +17,6 @@ import { sql } from "./db";
 type Q = postgres.Sql | postgres.TransactionSql;
 
 export const billing = {
-  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET?.trim() || null,
   /** The Tiffin box's signing secret: it signs the Stripe events it forwards to /stripe/event (Tiffin-Signature). */
   tiffinSigningSecret: process.env.TIFFIN_QUEUE_SIGNING_SECRET?.trim() || null,
   /** Restricted key for creating branded Checkout Sessions. Without it, /upgrade uses the Payment Link. */
@@ -140,9 +139,8 @@ async function checkoutCompleted(q: Q, session: Obj) {
 export type StripeEvent = { id: string; type: string; created?: number; data: { object: Obj } };
 
 /**
- * Applies one Stripe event. Both routes call this: the old Stripe endpoint (/stripe/webhook) and the
- * Tiffin box's hooks inbox (/stripe/event). Each event id is recorded once, so the same event arriving
- * through both is applied once. Returns true when it had been applied already.
+ * Applies one Stripe event from the Tiffin box's hooks inbox (/stripe/event). Each event id is recorded
+ * once, so a redelivered event is applied once. Returns true when it had been applied already.
  */
 export async function applyStripeEvent(event: StripeEvent): Promise<boolean> {
   const eventAt = new Date((typeof event.created === "number" ? event.created : Date.now() / 1000) * 1000);
@@ -166,15 +164,6 @@ export async function applyStripeEvent(event: StripeEvent): Promise<boolean> {
     }
     return false;
   });
-}
-
-/** POST /stripe/webhook: the old Stripe endpoint, verified with Stripe's signature. */
-export async function webhook(c: Context) {
-  if (!billing.webhookSecret) return c.text("Billing isn't configured.", 503);
-  const payload = await c.req.text();
-  if (!verifySignature(payload, c.req.header("stripe-signature"), billing.webhookSecret)) return c.text("Bad signature", 400);
-  const duplicate = await applyStripeEvent(JSON.parse(payload) as StripeEvent);
-  return c.json(duplicate ? { received: true, duplicate: true } : { received: true });
 }
 
 /**
