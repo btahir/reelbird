@@ -1,5 +1,6 @@
 ---
 import Article from "../../../layouts/Article.astro";
+import { PREBUILT } from "../../../config/site";
 const path = "/guides/screen-record-mac-without-background-noise/";
 ---
 <Article
@@ -10,8 +11,30 @@ const path = "/guides/screen-record-mac-without-background-noise/";
   lede="It depends which noise you mean. If you want only the sound your Mac plays and none of the room, record with the microphone off. If you want your voice without the fan, keyboard and traffic behind it, clean the voice after recording. Reelbird does that automatically, on your Mac."
   crumbs={[{ name: "Guides", path: "/guides/" }, { name: "Recording without background noise", path }]}
   datePublished="2026-11-15"
-  stamp="Published 15 November 2026."
+  dateModified="2026-12-01"
+  stamp="Updated 1 December 2026."
 >
+  <section aria-labelledby="listen">
+    <h2 id="listen">Hear what happens to a steady fan</h2>
+    <p>Listen to the pauses around the words. Both clips use the same synthesized voice and fan-like noise, with the speech matched in loudness. Reelbird processed the second clip on a Mac.</p>
+    <div class="clips">
+      <figure>
+        <figcaption id="original-label">Original</figcaption>
+        <audio controls preload="none" aria-labelledby="original-label" src="/media/voice-original.mp3"></audio>
+      </figure>
+      <figure>
+        <figcaption id="enhanced-label">Enhance voice · Medium</figcaption>
+        <audio controls preload="none" aria-labelledby="enhanced-label" src="/media/voice-enhanced.mp3"></audio>
+      </figure>
+    </div>
+    <details>
+      <summary>Read the spoken line</summary>
+      <p>“Listen to the fan behind my voice. I will leave a short pause. Now you can hear the difference.”</p>
+    </details>
+    <p>To try these settings on your take, open <strong>Audio</strong> (<kbd>⌘</kbd><kbd>6</kbd>), turn on <strong>Enhance voice</strong>, select <strong>Medium</strong>, and move the blend all the way to <strong>Enhanced</strong>. During playback, hold <strong>Hold to hear original</strong> to compare.</p>
+    {PREBUILT.enabled && <p><a href={PREBUILT.url} data-umami-event="download-zip" data-umami-event-source="background-noise-comparison">Download Reelbird for Mac (.zip)</a> · Apple silicon, macOS 15 or later.</p>}
+  </section>
+
   <h2 id="options">Which problem do you have?</h2>
   <div class="table-wrap">
     <table>
@@ -57,3 +80,21 @@ const path = "/guides/screen-record-mac-without-background-noise/";
   <h3>Can I remove noise from a recording I've already made?</h3>
   <p>Yes, if the take was recorded in Reelbird. Its microphone is saved as its own track, so Enhance voice can be turned on at any time.</p>
 </Article>
+
+<script>
+  const clips = document.querySelectorAll<HTMLAudioElement>(".clips audio");
+  for (const clip of clips) {
+    clip.addEventListener("play", () => {
+      for (const other of clips) if (other !== clip) other.pause();
+    });
+  }
+</script>
+
+<style>
+  .clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+  .clips figure { margin: 0; min-width: 0; }
+  .clips figcaption { font-weight: 600; margin-bottom: .5rem; }
+  .clips audio { width: 100%; display: block; }
+  details { color: var(--text-muted); font-size: var(--step--1); }
+  summary { cursor: pointer; }
+</style>
