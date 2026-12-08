@@ -176,9 +176,11 @@ export async function stripeEvent(c: Context) {
   if (!billing.tiffinSigningSecret) return c.text("Billing isn't configured.", 503);
   const payload = await c.req.text();
   if (!verifySignature(payload, c.req.header("tiffin-signature"), billing.tiffinSigningSecret)) return c.text("Bad signature", 401);
+  // The box delivers each event as a job on its _hooks queue: { queue: "_hooks", type: "job", payload: { …, event } }.
   let event: StripeEvent | undefined;
   try {
-    event = (JSON.parse(payload) as { event?: StripeEvent }).event;
+    const call = JSON.parse(payload) as { queue?: string; payload?: { event?: StripeEvent } };
+    event = call.queue === "_hooks" ? call.payload?.event : undefined;
   } catch {
     event = undefined;
   }

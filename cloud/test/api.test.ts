@@ -420,8 +420,9 @@ test("billing events: the old Stripe route is gone, bad signatures are refused, 
 
 // The Tiffin box delivers the same Stripe events to /stripe/event, in a box-signed envelope.
 const tiffinDelivery = (event: object, secret = process.env.TIFFIN_QUEUE_SIGNING_SECRET!) => {
-  const body = JSON.stringify({ id: "hook_" + crypto.randomUUID(), source: "gpthotline", provider: "stripe", eventId: (event as { id: string }).id,
-    type: (event as { type: string }).type, receivedAt: new Date().toISOString(), routing: { key: "reelbird", via: "metadata" }, event });
+  // As the box sends it: a job on the _hooks queue whose payload is the inbox's event.
+  const body = JSON.stringify({ type: "job", id: "job_1", queue: "_hooks", attempt: 1, payload: { id: "hook_" + crypto.randomUUID(), source: "gpthotline", provider: "stripe",
+    eventId: (event as { id: string }).id, type: (event as { type: string }).type, receivedAt: new Date().toISOString(), routing: { key: "reelbird", via: "metadata" }, event } });
   return call("/stripe/event", { method: "POST", body, headers: { "tiffin-signature": signPayload(body, secret), "content-type": "application/json" } });
 };
 
@@ -445,12 +446,12 @@ test("hooks inbox: a box-signed event is applied; the same event again is a dupl
 });
 
 test("hooks inbox: refuses Stripe's signature and bad box signatures, and stops retries for a delivery with no event", async () => {
-  const payload = JSON.stringify({ id: "hook_x", event: { id: "evt_nope", type: "customer.subscription.created", data: { object: sub("sub_n", "cus_n", "active") } } });
+  const payload = JSON.stringify({ type: "job", queue: "_hooks", payload: { id: "hook_x", event: { id: "evt_nope", type: "customer.subscription.created", data: { object: sub("sub_n", "cus_n", "active") } } } });
   // Stripe's signature is not the box's: this route checks the box only.
   const stripeSigned = await call("/stripe/event", { method: "POST", body: payload, headers: { "tiffin-signature": signPayload(payload, ["whsec", "test", "reelbird"].join("_")) } });
   expect(stripeSigned.status).toBe(401);
-  expect((await tiffinDelivery(JSON.parse(payload).event, "wrong")).status).toBe(401);
-  const noEvent = JSON.stringify({ id: "hook_empty" });
+  expect((await tiffinDelivery(JSON.parse(payload).payload.event, "wrong")).status).toBe(401);
+  const noEvent = JSON.stringify({ type: "job", queue: "_hooks", payload: { id: "hook_empty" } });
   const r = await call("/stripe/event", { method: "POST", body: noEvent, headers: { "tiffin-signature": signPayload(noEvent, process.env.TIFFIN_QUEUE_SIGNING_SECRET!) } });
   expect(r.status).toBe(489);
 });
