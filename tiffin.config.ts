@@ -34,7 +34,13 @@ export default {
     stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"], app: "cloud", path: "/stripe/event" },
   },
   services: {
-    analytics: { attribution: {} },
+    analytics: {
+      attribution: {},
+      funnel: {
+        name: "Home to Mac download page",
+        steps: ["page:/", "page:/download/"],
+      },
+    },
   },
   domains: {
     "reelbird.app": { www: "redirect", primary: true },
