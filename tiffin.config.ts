@@ -35,7 +35,10 @@ export default {
   },
   services: {
     analytics: {
-      attribution: {},
+      // Marketing attribution: campaign tags and, with Stripe connected (Analytics › Revenue), which
+      // source each payment came from. The first-visit cookie remembers the first source for 90 days
+      // and is never set in the EU, EEA or UK. /privacy/ describes it.
+      attribution: { firstVisitCookie: "outside-eu" },
       funnel: {
         name: "Home to Mac download page",
         steps: ["page:/", "page:/download/"],
