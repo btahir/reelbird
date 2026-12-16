@@ -4,7 +4,7 @@ import PageHead from "../components/PageHead.astro";
 import Faq from "../components/Faq.astro";
 import Icon from "../components/Icon.astro";
 import { PRODUCTS, CHECKED_LABEL, checkedOf } from "../data/compare";
-import { RELEASE_DATE, abs } from "../config/site";
+import { RELEASE_DATE, abs, PRO } from "../config/site";
 import { article, faqPage } from "../lib/jsonld";
 
 type Key = "price" | "freePlan" | "platforms" | "openSource" | "links" | "autoZoom" | "download";
@@ -32,7 +32,7 @@ const picks = [
   { job: "Screenshots first, video too", name: "CleanShot X", href: "#cleanshot", text: "is the screenshot tool that also records, with zooms you add and cloud links. $35 once." },
   { job: "Hosted team walkthroughs", name: "Tella", href: "#tella", text: "records and edits in a hosted workspace with viewer analytics, from $13 per user a month billed yearly." },
   { job: "Recording in Chrome on any computer", name: "Screenity", href: "#screenity", text: "is a free Chrome extension; links, the editor and auto-zoom need Pro." },
-  { job: "A link when you stop, polish and a written guide later, free on a Mac", name: "Reelbird", href: "#reelbird", text: "(ours) copies the link when you stop, then adds auto-zoom, captions and blurs under the same link, and turns the take into a step-by-step guide. MIT licensed; links in your own bucket, or hosted for $5 a month." },
+  { job: "A link when you stop, polish and a written guide later, free on a Mac", name: "Reelbird", href: "#reelbird", text: `(ours) copies the link when you stop, then adds auto-zoom, captions and blurs under the same link, and turns the take into a step-by-step guide. MIT licensed; links in your own bucket, or hosted for ${PRO.price} a month.` },
 ];
 
 const altPages: Record<string, { href: string; label: string }> = {
@@ -50,7 +50,7 @@ const faq = [
   { id: "loom-or-screen-studio", q: "Loom or Screen Studio: which should I use?", a: `They do different jobs. Loom is for quick, hosted links and team feedback: a link when you stop, comments and view counts, on Mac, Windows, the web and phones, with no auto-zoom. Its free plan stops videos at 5 minutes and can't download; Business is $18 per user a month. Screen Studio is for polished Mac product videos: auto-zoom, a smooth cursor and camera layouts, with a share link after you export, for $29 a month or $9 billed yearly. Reelbird does both jobs from one take on the Mac, free: the link when you stop, the polish later under the same link. Checked ${CHECKED_LABEL}.` },
   { id: "free-auto-zoom", q: "Which free Mac screen recorders have auto-zoom?", a: "Reelbird (MIT, native Swift, with share links to your own bucket), OpenScreen (MIT, Electron, no share links) and Cap (free for personal use, with auto-zoom in Studio mode). Screenity's auto-zoom needs Pro, and Screen Studio, FocuSee, CleanShot X and Tella are paid." },
   { id: "open-source", q: "Which of these screen recorders are open source?", a: "Reelbird (MIT), OpenScreen (MIT), Cap (AGPLv3, with some parts MIT) and Screenity's Chrome recorder (GPL-3.0). Loom, Screen Studio, FocuSee, CleanShot X and Tella are proprietary. OBS Studio, Kap and QuickRecorder are open source too.", html: "Reelbird (MIT), OpenScreen (MIT), Cap (AGPLv3, with some parts MIT) and Screenity's Chrome recorder (GPL-3.0). Loom, Screen Studio, FocuSee, CleanShot X and Tella are proprietary. For more, including OBS Studio, Kap and QuickRecorder, see the <a href=\"/open-source-screen-recorders-mac/\">open-source roundup</a>." },
-  { id: "free-link", q: "Which free recorders give you a share link when you stop?", a: "Reelbird, with no limit from Reelbird, hosted in your own S3 or R2 bucket (or by Reelbird Pro, $5 a month). Loom's free Starter plan, with 5-minute videos and 25 per person. Cap's free plan, for personal use, with 5-minute links. Screenity's links need Pro, OpenScreen has none, and Screen Studio's come after export." },
+  { id: "free-link", q: "Which free recorders give you a share link when you stop?", a: `Reelbird, with no limit from Reelbird, hosted in your own S3 or R2 bucket (or by Reelbird Pro, ${PRO.price} a month). Loom's free Starter plan, with 5-minute videos and 25 per person. Cap's free plan, for personal use, with 5-minute links. Screenity's links need Pro, OpenScreen has none, and Screen Studio's come after export.` },
   { id: "keep-files", q: "Which ones let me keep my video files for free?", a: "Reelbird saves every take as MP4 files on your Mac. OpenScreen, Screenity's free recorder and Cap's free plan (personal use) export files too. Loom's free Starter plan can't download videos; that needs Business or higher." },
 ];
 
@@ -136,7 +136,7 @@ const schema = [
       <h2 id="limits">Reelbird's limits</h2>
       <ul>
         <li>Mac only, macOS 15 or later. Windows and Linux aren't planned.</li>
-        <li>Free share links need your own S3-compatible bucket. Cloudflare R2's free tier works, and needs a payment method on file. <a href="/pricing/">Reelbird Pro</a> ($5 a month) hosts links instead.</li>
+        <li>Free share links need your own S3-compatible bucket. Cloudflare R2's free tier works, and needs a payment method on file. <a href="/pricing/">Reelbird Pro</a> ({PRO.price} a month) hosts links instead.</li>
         <li>No comments or reactions on links. View counts and where viewers stopped need Pro.</li>
         <li>Zooms follow clicks, and typing when keystroke recording is on. Zooms that track the focused text field and joining clips are on the roadmap.</li>
       </ul>

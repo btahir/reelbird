@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../../config/site";
 import Article from "../../layouts/Article.astro";
 const path = "/use-cases/product-demos/";
 ---
@@ -49,7 +50,7 @@ const path = "/use-cases/product-demos/";
   </ul>
 
   <h2 id="send">Send it and see who watched</h2>
-  <p>Share links play in any browser, with no account or app for the viewer. Free links live in a bucket you own; <a href="/pricing/">Reelbird Pro</a> ($5 a month) hosts them for you and shows views, daily unique viewers and where people stopped watching, which tells you where a demo loses people. Viewers are counted without cookies, and you never see who they are.</p>
+  <p>Share links play in any browser, with no account or app for the viewer. Free links live in a bucket you own; <a href="/pricing/">Reelbird Pro</a> ({PRO.price} a month) hosts them for you and shows views, daily unique viewers and where people stopped watching, which tells you where a demo loses people. Viewers are counted without cookies, and you never see who they are.</p>
 
   <h2 id="limits">What Reelbird doesn't do</h2>
   <ul>

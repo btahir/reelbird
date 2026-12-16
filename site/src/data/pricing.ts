@@ -38,7 +38,12 @@ export const PRICING_FAQ: Faq[] = [
   {
     id: "is-free",
     q: "Is Reelbird free? Why?",
-    a: "Yes. The app is free and MIT licensed: recording, editing, exporting and sharing to your own storage bucket, with no watermark, no limits and no account. A recorder runs on your Mac and costs nothing to give away. Hosting links costs money every month, so that part is the paid plan: Reelbird Pro, $5 a month, for people who'd rather not set up storage.",
+    a: `Yes. The app is free and MIT licensed: recording, editing, exporting and sharing to your own storage bucket, with no watermark, no limits and no account. A recorder runs on your Mac and costs nothing to give away. Hosting links costs money every month, so that part is the paid plan: Reelbird Pro, ${PRO.price} a month, for people who'd rather not set up storage.`,
+  },
+  {
+    id: "existing-price",
+    q: "Will my existing Pro subscription cost more?",
+    a: `No. If you already pay $5 a month, you keep that rate while your subscription stays active. New subscriptions, including those started after a previous subscription ends, cost ${PRO.price} a month.`,
   },
   {
     id: "what-pro",

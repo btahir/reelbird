@@ -11,6 +11,16 @@ const newer = (a: string, b: string) => {
 
 const ALL: Release[] = [
   {
+    version: "0.4.2",
+    date: "2026-12-15",
+    title: "Reelbird Pro pricing",
+    summary: "New Pro subscriptions cost $10 a month. Existing subscribers keep their $5 monthly rate while their subscription stays active.",
+    notes: [
+      "The Mac app and command line tool show the new price for hosted links and analytics.",
+      "Recording, editing, exporting and sharing to your own storage stay free.",
+    ],
+  },
+  {
     version: "0.4.1",
     date: "2026-11-02",
     title: "Timeline handles that are easier to grab",
@@ -114,7 +124,7 @@ const ALL: Release[] = [
     title: "Share without setting up storage",
     summary: "Reelbird Pro hosts your links for you, with analytics that show how many people watched and where they stopped. Recording, editing, exporting and sharing to your own bucket stay free.",
     notes: [
-      "Reelbird Pro ($5 a month): sign in from Settings › Sharing and Share just works, with no bucket to set up.",
+      "Reelbird Pro: sign in from Settings › Sharing and Share just works, with no bucket to set up.",
       "Anonymous viewer analytics: views, daily unique viewers, where people stopped and where they came from. View counts show in the Library; the full stats are on your account page.",
       "Sharing to your own bucket is unchanged and free. Links you already shared keep working.",
       "The Share panel offers both ways to get a link. Exports never carry a watermark.",

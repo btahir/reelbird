@@ -1,3 +1,4 @@
+import { PRO } from "../config/site";
 /**
  * Competitor facts for the homepage band, /compare, the alternative pages, llms-full.txt and
  * the README table. Every product links its own sources. Re-check each vendor page before
@@ -41,7 +42,7 @@ export const PRODUCTS: Product[] = [
     id: "reelbird",
     name: "Reelbird",
     kind: "Native Mac screen recorder, open source",
-    price: "Free. Optional Reelbird Pro, $5 a month, hosts your links",
+    price: `Free. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`,
     freePlan: "Everything, no watermark or limits, including links to your own bucket",
     platforms: "macOS 15+",
     openSource: "Yes, MIT",
@@ -50,7 +51,7 @@ export const PRODUCTS: Product[] = [
     download: "Always. Every take is MP4 files on your Mac",
     notes: "Native Swift. Free notarised download or build from source. On-device captions in six styles and one-click Clean Up (shorter pauses, no ums or dead time). Every take is also a step-by-step guide with a Click-through. Find Sensitive Info blurs emails, keys, card and phone numbers. Camera layouts, including split on a 9:16 canvas. No account needed, no telemetry in the app. Viewer analytics with Pro. CLI and MCP server",
     bestFor: "Mac users who want a link the moment they stop, auto-zoom, captions and a one-click tidy-up later under the same link, and their files on their own Mac, for free.",
-    keepInMind: "Mac only. Free links need a bucket you own; Reelbird Pro ($5 a month) hosts them instead. No comments.",
+    keepInMind: `Mac only. Free links need a bucket you own; Reelbird Pro (${PRO.price} a month) hosts them instead. No comments.`,
     sources: [{ label: "github.com/btahir/reelbird", href: "https://github.com/btahir/reelbird" }],
   },
   {
@@ -237,7 +238,7 @@ export const HOME_VS = {
   cols: ["Loom", "Screen Studio", "Reelbird"] as const,
   colNotes: ["free Starter plan", "", ""] as const,
   rows: [
-    { k: "Price", v: ["Free, then $18 per user a month", "$29 a month, or $9 billed yearly", "Free (MIT). Optional Pro hosting, $5 a month"] },
+    { k: "Price", v: ["Free, then $18 per user a month", "$29 a month, or $9 billed yearly", `Free (MIT). Optional Pro hosting, ${PRO.price} a month`] },
     { k: "Limits", v: ["5 min a video, 25 videos, 720p", "Links up to 30 min", "None set by Reelbird"] },
     { k: "Link when you stop", v: ["Yes, on Loom's cloud", "No, after you export", "Yes, hosted by Pro or in your own bucket"] },
     { k: "Auto-zoom polish", v: ["No", "Yes", "Yes, under the same link"] },
@@ -250,11 +251,11 @@ export const HOME_VS = {
  * PRODUCTS, the alternative pages and the README table.
  */
 export const VS_STATEMENTS: { id: string; text: string }[] = [
-  { id: "loom", text: "Reelbird vs Loom: both copy a share link when you stop recording. Loom's free Starter plan stops each video at 5 minutes, keeps 25 videos per person, records up to 720p and can't download; Business is $18 per user a month (billed monthly). Reelbird is free (MIT), sets no length limit, keeps every take as MP4 files on your Mac and hosts links in your own S3 or R2 bucket for free, or on Reelbird Pro ($5 a month, with view counts and where viewers stopped). Loom has comments, team workspaces and apps for Windows, web and mobile; Reelbird is Mac only and has none of those." },
-  { id: "screen-studio", text: "Reelbird vs Screen Studio: both plan auto-zoom from clicks and smooth the cursor on the Mac. Screen Studio costs $29 a month or $9 a month billed yearly (no one-time licence for new buyers), and its share link comes after export (1080p60, up to 30 minutes). Reelbird is free and MIT licensed, copies a link the moment you stop and updates that same link after you polish; links go to your own bucket for free, or to Reelbird Pro hosting for $5 a month. Screen Studio has the more mature editor (camera layouts, iPhone recording, transcript editing)." },
-  { id: "cap", text: "Reelbird vs Cap: both are open-source recorders with instant links and auto-zoom. Cap does them as separate recording modes (Instant and Studio), runs on macOS, Windows (beta) and Linux, is mostly AGPLv3, and its free plan is personal use with 25 links a month of up to 5 minutes; custom S3 needs Pro ($12 per user a month, or $8.16 yearly). Reelbird is Mac only, MIT, native Swift, and links to your own bucket for free; optional Reelbird Pro ($5 a month) hosts links instead." },
-  { id: "focusee", text: "Reelbird vs FocuSee: both plan auto-zoom from clicks and typing and have camera layouts and captions. FocuSee runs on Mac and Windows, is closed source and costs $49.99 a year or $19.99 a month (Standard, one computer), or $199.99 once for version 2.x (Advanced); its links go through FocuSee's cloud with 5 GB. Reelbird is free, MIT licensed and Mac only, copies a link the moment you stop and updates that link after you edit; links go to your own bucket for free, or to Reelbird Pro for $5 a month. FocuSee prices checked 7 November 2026." },
-  { id: "tella", text: "Reelbird vs Tella: both record your screen, zoom automatically and give you a share link. Tella is hosted, runs on Mac, Windows and Chrome, and costs $13 (Pro) or $19 (Premium) per user a month billed yearly, with no free plan (a 7-day trial). Reelbird is free and open source, Mac only, keeps every take as MP4 files on your Mac, and hosts links in your own bucket or on Reelbird Pro ($5 a month)." },
+  { id: "loom", text: `Reelbird vs Loom: both copy a share link when you stop recording. Loom's free Starter plan stops each video at 5 minutes, keeps 25 videos per person, records up to 720p and can't download; Business is $18 per user a month (billed monthly). Reelbird is free (MIT), sets no length limit, keeps every take as MP4 files on your Mac and hosts links in your own S3 or R2 bucket for free, or on Reelbird Pro (${PRO.price} a month, with view counts and where viewers stopped). Loom has comments, team workspaces and apps for Windows, web and mobile; Reelbird is Mac only and has none of those.` },
+  { id: "screen-studio", text: `Reelbird vs Screen Studio: both plan auto-zoom from clicks and smooth the cursor on the Mac. Screen Studio costs $29 a month or $9 a month billed yearly (no one-time licence for new buyers), and its share link comes after export (1080p60, up to 30 minutes). Reelbird is free and MIT licensed, copies a link the moment you stop and updates that same link after you polish; links go to your own bucket for free, or to Reelbird Pro hosting for ${PRO.price} a month. Screen Studio has the more mature editor (camera layouts, iPhone recording, transcript editing).` },
+  { id: "cap", text: `Reelbird vs Cap: both are open-source recorders with instant links and auto-zoom. Cap does them as separate recording modes (Instant and Studio), runs on macOS, Windows (beta) and Linux, is mostly AGPLv3, and its free plan is personal use with 25 links a month of up to 5 minutes; custom S3 needs Pro ($12 per user a month, or $8.16 yearly). Reelbird is Mac only, MIT, native Swift, and links to your own bucket for free; optional Reelbird Pro (${PRO.price} a month) hosts links instead.` },
+  { id: "focusee", text: `Reelbird vs FocuSee: both plan auto-zoom from clicks and typing and have camera layouts and captions. FocuSee runs on Mac and Windows, is closed source and costs $49.99 a year or $19.99 a month (Standard, one computer), or $199.99 once for version 2.x (Advanced); its links go through FocuSee's cloud with 5 GB. Reelbird is free, MIT licensed and Mac only, copies a link the moment you stop and updates that link after you edit; links go to your own bucket for free, or to Reelbird Pro for ${PRO.price} a month. FocuSee prices checked 7 November 2026.` },
+  { id: "tella", text: `Reelbird vs Tella: both record your screen, zoom automatically and give you a share link. Tella is hosted, runs on Mac, Windows and Chrome, and costs $13 (Pro) or $19 (Premium) per user a month billed yearly, with no free plan (a 7-day trial). Reelbird is free and open source, Mac only, keeps every take as MP4 files on your Mac, and hosts links in your own bucket or on Reelbird Pro (${PRO.price} a month).` },
   { id: "cleanshot", text: "Reelbird vs CleanShot X: CleanShot X is a Mac screenshot tool that also records video, with animated zooms you add yourself and links on CleanShot Cloud; it costs $35 once or $10 per user a month for Pro. Reelbird is a free, open-source screen recorder only: no screenshots, but zooms planned from your clicks, captions, a link the moment you stop and a step-by-step guide from each take." },
   { id: "scribe", text: "Reelbird vs Scribe and Tango: all three turn clicks into a step-by-step guide with screenshots. Scribe and Tango are browser extensions first; their desktop capture and PDF, HTML and Markdown exports need a paid plan (Scribe Pro Personal $25 a seat a month billed yearly; Tango Pro from $15 a user a month billed yearly). Reelbird is a free, open-source Mac app: every screen recording also becomes a Guide and a Click-through on its share link, and exports as a web page, Markdown or a Claude skill, for free. Scribe and Tango have team workspaces and run on any desktop with a browser; Reelbird is Mac only. Checked 7 November 2026." },
   { id: "openscreen", text: "Reelbird vs OpenScreen: both are free, MIT licensed and have auto-zoom. OpenScreen is Electron, runs on macOS 13+, Windows and Linux, has signed Mac builds and no share links. Reelbird is native Swift, Mac only (macOS 15+), a notarised download or build from source, and copies a share link the moment you stop." },

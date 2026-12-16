@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../config/site";
 import Alt from "../layouts/Alt.astro";
 const faq = [
   { id: "focusee-price", q: "How much does FocuSee cost?", a: "As of 7 November 2026: Standard is $49.99 a year or $19.99 a month for one computer, with no AI credits. Advanced is $79.99 a year or $24.99 a month for up to three computers, or $199.99 once for up to five computers, covering version 2.x. Every plan includes 5 GB of cloud storage.", html: "As of 7 November 2026: Standard is $49.99 a year or $19.99 a month for one computer, with no AI credits. Advanced is $79.99 a year or $24.99 a month for up to three computers, or $199.99 once for up to five computers, covering version 2.x. Every plan includes 5 GB of cloud storage (<a href=\"https://focusee.ai/go/store.php?product=fs&id=1\">FocuSee pricing</a>)." },
@@ -19,7 +20,7 @@ const faq = [
   rival="focusee"
   datePublished="2026-11-07"
   rows={[
-    ["Price", "Free, MIT licensed. Optional Reelbird Pro, $5 a month, hosts your links", "Standard $49.99 a year or $19.99 a month (one computer). Advanced $79.99 a year, $24.99 a month, or $199.99 once for version 2.x"],
+    ["Price", `Free, MIT licensed. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "Standard $49.99 a year or $19.99 a month (one computer). Advanced $79.99 a year, $24.99 a month, or $199.99 once for version 2.x"],
     ["Free version", "Everything, no watermark, no export limit", "A free trial with the standard features and one exported video"],
     ["Auto-zoom", "Planned from clicks and typing. One intensity slider; every zoom editable", "Zooms on clicks and typing, with cursor styles and click effects"],
     ["Camera", "Bubble, camera only, side by side (stacked on 9:16) or screen only, per part of the video", "Picture-in-picture and other layouts, background removal"],

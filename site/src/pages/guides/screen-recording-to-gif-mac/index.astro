@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../../../config/site";
 import Article from "../../../layouts/Article.astro";
 import Code from "../../../components/Code.astro";
 const path = "/guides/screen-recording-to-gif-mac/";
@@ -50,7 +51,7 @@ const path = "/guides/screen-recording-to-gif-mac/";
   <p><code>--format</code> takes <code>mp4</code>, <code>hevc</code>, <code>prores</code> or <code>gif</code>. Leave out <code>--height</code> and <code>--fps</code> for a GIF and Reelbird uses 15 fps and at most 540 pixels tall. Details are in the <a href="/docs/cli/">command-line reference</a>.</p>
 
   <h2 id="when-not">When an MP4 or a link is better</h2>
-  <p>A GIF stores every frame as an image, so it is large next to a video of the same clip. The export panel describes GIF as best for short clips that loop silently in docs, READMEs and chats. For a minute of walkthrough, or anything with a voice, use an MP4, or send a link and skip the file. See <a href="/guides/reduce-screen-recording-file-size-mac/">how to make a screen recording smaller</a> and <a href="/features/share-links/">share links</a>, which are free to your own storage bucket and $5 a month with Reelbird Pro.</p>
+  <p>A GIF stores every frame as an image, so it is large next to a video of the same clip. The export panel describes GIF as best for short clips that loop silently in docs, READMEs and chats. For a minute of walkthrough, or anything with a voice, use an MP4, or send a link and skip the file. See <a href="/guides/reduce-screen-recording-file-size-mac/">how to make a screen recording smaller</a> and <a href="/features/share-links/">share links</a>, which are free to your own storage bucket and {PRO.price} a month with Reelbird Pro.</p>
 
   <h2 id="faq">Related questions</h2>
   <h3>How do I make a GIF from a screen recording I already have?</h3>

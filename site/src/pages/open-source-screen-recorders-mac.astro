@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Faq from "../components/Faq.astro";
 import Icon from "../components/Icon.astro";
-import { abs } from "../config/site";
+import { abs, PRO } from "../config/site";
 import { article, faqPage } from "../lib/jsonld";
 
 const PUBLISHED = "2026-11-07";
@@ -39,7 +39,7 @@ const tools: Tool[] = [
   { id: "screenize", name: "Screenize", href: "https://github.com/syi0808/screenize", licence: "Apache-2.0", platforms: "macOS", zoom: "Yes", links: "No. Export MP4, MOV (ProRes) or GIF", release: "March 2026",
     goodFor: "Trying a native Mac auto-zoom editor.",
     keepInMind: "Development has been paused since 22 May 2026, and the app isn't notarised." },
-  { id: "reelbird", name: "Reelbird", href: "/", licence: "MIT", platforms: "macOS 15 or later", zoom: "Planned from clicks and typing; every zoom editable", links: "Copied the moment you stop. Your own S3 or R2 bucket, free, or Reelbird Pro ($5 a month)", release: "November 2026", ours: true,
+  { id: "reelbird", name: "Reelbird", href: "/", licence: "MIT", platforms: "macOS 15 or later", zoom: "Planned from clicks and typing; every zoom editable", links: `Copied the moment you stop. Your own S3 or R2 bucket, free, or Reelbird Pro (${PRO.price} a month)`, release: "November 2026", ours: true,
     goodFor: "A link the moment you stop, then auto-zoom, captions, blur and a step-by-step guide under the same link. Native Swift, with a CLI and MCP server.",
     keepInMind: "Mac only, macOS 15 or later. Free links need a bucket you own. No comments or team workspace." },
 ];

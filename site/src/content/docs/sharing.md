@@ -3,7 +3,7 @@ title: "Sharing setup with Cloudflare R2"
 seoTitle: "Set up Reelbird share links on Cloudflare R2"
 description: "Free: a one-time, ten-minute setup with an R2 bucket, a scoped API token and a public URL. Or skip it with Reelbird Pro. Costs, privacy, other S3 hosts."
 order: 2
-updated: "2026-10-22"
+updated: "2026-12-15"
 source: "docs/SHARING.md"
 ---
 
@@ -11,7 +11,7 @@ source: "docs/SHARING.md"
 
 This page sets up sharing to a storage bucket that you own, which is free. Reelbird uploads a small viewer page and the video to your bucket, and anyone with the link can watch in a browser. Nothing goes through Reelbird's servers.
 
-If you'd rather not set up a bucket, [Reelbird Pro](#reelbird-pro-no-setup) hosts your links for $5 a month.
+If you'd rather not set up a bucket, [Reelbird Pro](#reelbird-pro-no-setup) hosts your links for $10 a month.
 
 Cloudflare R2 is the recommended host because it doesn't charge for downloads (egress), so a popular video costs the same as an unwatched one. Any S3-compatible service works too (see [Other S3-compatible services](#other-s3-compatible-services)).
 
@@ -123,7 +123,7 @@ In practice storage is the only number that matters. The stream uploaded while y
 
 ## Reelbird Pro (no setup)
 
-Reelbird Pro is the optional paid way to share: Reelbird hosts your links, so there's no bucket, token or public URL to set up. It costs $5 a month and includes unlimited hosted links, 100 GB of storage and viewer analytics. Recording, editing, exporting and sharing to your own bucket stay free.
+Reelbird Pro is the optional paid way to share: Reelbird hosts your links, so there's no bucket, token or public URL to set up. It costs $10 a month and includes unlimited hosted links, 100 GB of storage and viewer analytics. Recording, editing, exporting and sharing to your own bucket stay free.
 
 1. Click the Reelbird icon in the menu bar, choose **Settings…**, then **Sharing** › **Reelbird Pro**, and choose **Sign In**.
 2. Approve the code in your browser. Your account is your email address.

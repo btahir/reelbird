@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../config/site";
 import Alt from "../layouts/Alt.astro";
 import { CHECKED_LABEL } from "../data/compare";
 const faq = [
@@ -26,7 +27,7 @@ const faq = [
   dateModified="2026-11-15"
   factsNote="Camera, sensitive info, speed, captions and guide rows checked 7 November 2026 on screen.studio."
   rows={[
-    ["Price", "Free, MIT licensed. Optional Reelbird Pro, $5 a month, hosts your links", "$29 a month, or $9 a month billed yearly. No one-time licence for new buyers"],
+    ["Price", `Free, MIT licensed. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "$29 a month, or $9 a month billed yearly. No one-time licence for new buyers"],
     ["Share links", "Copied the moment you stop, then updated in place after editing. Hosted in your own bucket, or by Reelbird Pro", "After export. 1080p60, up to 30 minutes, with timestamped comments"],
     ["Auto-zoom", "Planned from clicks and typing. One intensity slider. Every zoom editable on the timeline", "From clicks and activity, plus manual zooms"],
     ["Cursor", "Redrawn from the event log: smooth, resizable, can be hidden", "Smoothed paths, motion blur, click effects"],
@@ -73,6 +74,6 @@ const faq = [
   <section class="wrap alt-extra" aria-labelledby="ss-free">
     <h2 id="ss-free">Is Screen Studio free?</h2>
     <p>Not for getting a video out. Screen Studio's <a href="https://screen.studio/download">download page</a> says that without an active plan you can use all the features except exporting video files. Its <a href="https://screen.studio/">home page</a> lists two paid plans, $9 a month on the yearly plan and $29 a month on the monthly one, says every feature is in every plan, and gives students and educators 40% off. Neither page mentions a free trial, a free version or a watermark, so there's no free export to compare against. Checked 15 November 2026.</p>
-    <p>Reelbird has no export limit, watermark or plan. Recording, editing and exporting are free, and the code is MIT licensed. <a href="/download/">Download it</a>, or see <a href="/pricing/">pricing</a> for the optional $5 a month that hosts your links.</p>
+    <p>Reelbird has no export limit, watermark or plan. Recording, editing and exporting are free, and the code is MIT licensed. <a href="/download/">Download it</a>, or see <a href="/pricing/">pricing</a> for the optional {PRO.price} a month that hosts your links.</p>
   </section>
 </Alt>

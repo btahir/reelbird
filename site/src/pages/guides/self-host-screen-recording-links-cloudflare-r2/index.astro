@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../../../config/site";
 import Article from "../../../layouts/Article.astro";
 import Shot from "../../../components/Shot.astro";
 import Code from "../../../components/Code.astro";
@@ -64,7 +65,7 @@ const path = "/guides/self-host-screen-recording-links-cloudflare-r2/";
     <li><strong>Links are unlisted, not secret.</strong> Anyone with a link can watch and forward it. There's no password.</li>
     <li>With a custom domain, Cloudflare's cache may serve a deleted file for a short time.</li>
     <li>AWS S3, Backblaze B2 and a self-hosted MinIO work too, set up the same way. S3 charges for every view. See the <a href="/docs/sharing/">sharing docs</a>.</li>
-    <li>If you'd rather not run a bucket, <a href="/pricing/">Reelbird Pro</a> hosts links for $5 a month, with view analytics.</li>
+    <li>If you'd rather not run a bucket, <a href="/pricing/">Reelbird Pro</a> hosts links for {PRO.price} a month, with view analytics.</li>
   </ul>
   <p>Related: <a href="/loom-alternative/#self-hosted">a self-hosted Loom alternative</a> and <a href="/features/share-links/">how share links work</a>.</p>
 </Article>

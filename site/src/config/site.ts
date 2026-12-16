@@ -10,8 +10,8 @@ export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 export const GITHUB_RELEASES_URL = `${GITHUB_URL}/releases`;
 export const LICENSE_NAME = "MIT";
 
-export const APP_VERSION = "0.4.1";
-export const RELEASE_DATE = "2026-11-02";
+export const APP_VERSION = "0.4.2";
+export const RELEASE_DATE = "2026-12-15";
 export const MIN_MACOS = "macOS 15";
 
 /** What it takes to build and run Reelbird. Say it the same way everywhere. */
@@ -26,8 +26,10 @@ export const REQUIREMENTS = {
 export const SITE_DESCRIPTION =
   "Reelbird is a free, open-source screen recorder for macOS that copies a share link the moment you stop recording, then lets you polish the same take with auto-zoom, a smooth cursor and captions without changing the link, and turns every take into a step-by-step guide.";
 
+const PRO_MONTHLY_USD = 10;
+
 /** The canonical three-sentence description (homepage intro, llms.txt, directories). */
-export const SITE_DESCRIPTION_LONG = `${SITE_DESCRIPTION} It is a native Swift app with no account needed and no telemetry: share links point at a storage bucket you own, such as Cloudflare R2, for free, or, if you'd rather not set one up, at Reelbird Pro's hosting ($5 a month, with viewer analytics). It includes a command-line tool and an MCP server so coding agents can record and share demos, and you can download it, signed and notarised by Apple, or build it from source, on macOS 15 or later.`;
+export const SITE_DESCRIPTION_LONG = `${SITE_DESCRIPTION} It is a native Swift app with no account needed and no telemetry: share links point at a storage bucket you own, such as Cloudflare R2, for free, or, if you'd rather not set one up, at Reelbird Pro's hosting ($${PRO_MONTHLY_USD} a month, with viewer analytics). It includes a command-line tool and an MCP server so coding agents can record and share demos, and you can download it, signed and notarised by Apple, or build it from source, on macOS 15 or later.`;
 
 export const SITE_TAGLINE = "Record. Get a link. Polish it later.";
 
@@ -59,7 +61,7 @@ export const PREBUILT = {
   url: `${GITHUB_RELEASES_URL}/download/v${APP_VERSION}/Reelbird-${APP_VERSION}.zip`,
   label: `Download Reelbird ${APP_VERSION} (.zip)`,
   note: "For Apple silicon Macs on macOS 15 or later. Signed and notarised by Apple, so it opens like any other app.",
-  sha256: "533b271d932874b4ef759d82200bddb0bc351ce7045d6c78cb95d988e08b6d09",
+  sha256: "1818157c389fa9de9f7d4d904291605f487e27716c4d46a798cfdd33554b7d9f",
 };
 
 /**
@@ -67,9 +69,9 @@ export const PREBUILT = {
  * (it replaced donations; /support/ redirects to /pricing/). Say the facts the same way everywhere.
  */
 export const PRO = {
-  price: "$5",
+  price: `$${PRO_MONTHLY_USD}`,
   /** For JSON-LD offers. */
-  priceAmount: "5.00",
+  priceAmount: PRO_MONTHLY_USD.toFixed(2),
   currency: "USD",
   storage: "100 GB",
   upgradeURL: "https://watch.reelbird.app/upgrade",
@@ -82,7 +84,7 @@ export const LEGAL = {
   operator: "Steamata LLC",
   state: "Wyoming",
   email: "hello@reelbird.app",
-  updated: "20 October 2026",
+  updated: "15 December 2026",
 } as const;
 
 /** Absolute URL for a site path such as "/pricing/". */

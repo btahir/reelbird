@@ -28,7 +28,7 @@ export const FEATURES = [
   "Update link replaces the video and keeps the URL",
   "Auto-zoom planned from clicks, with a smooth redrawn cursor",
   "Free share links to your own S3-compatible bucket, such as Cloudflare R2",
-  "Optional Reelbird Pro ($5 a month): hosted share links with viewer analytics",
+  `Optional Reelbird Pro (${PRO.price} a month): hosted share links with viewer analytics`,
   "Auto level, on-device voice enhance and ducking of system audio",
   "On-device captions in six styles and one-click Clean Up",
   "Step-by-step guide from every recording: a Guide and Click-through on the share link, exported as a web page, Markdown or a Claude skill",

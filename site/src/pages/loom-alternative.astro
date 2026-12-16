@@ -1,15 +1,16 @@
 ---
+import { PRO } from "../config/site";
 import Alt from "../layouts/Alt.astro";
 import { CHECKED_LABEL } from "../data/compare";
 const faq = [
   { id: "loom-limit", q: "Does Loom's free plan have a time limit?", a: `Yes. As of ${CHECKED_LABEL}, Loom's free Starter plan stops each screen recording at 5 minutes, keeps up to 25 videos per person and records at up to 720p. Reelbird sets no length or video limit; your disk and, for links, your bucket (or Reelbird Pro's 100 GB) are the only limits.` },
   { id: "loom-download", q: "Can I download my videos on Loom's free plan?", a: "No. Atlassian's Loom help says users on the Starter plan can't download videos; downloading needs Business or higher. In Reelbird every take is already a folder of standard MP4 files on your Mac, and you can export MP4 (H.264), HEVC, ProRes or GIF.", html: `No. <a href="https://support.atlassian.com/loom/docs/download-your-loom-video/">Atlassian's Loom help</a> says users on the Starter plan can't download videos; downloading needs Business or higher. In Reelbird every take is already a folder of standard MP4 files on your Mac, and you can export MP4 (H.264), HEVC, ProRes or GIF.` },
-  { id: "loom-price", q: "How much does Loom cost?", a: `As of ${CHECKED_LABEL}: Starter is free, Business is $18 and Business + AI is $24 per user a month billed monthly, and paying yearly saves up to 17%. Enterprise is priced on request. Reelbird is free, with no per-user price; optional Reelbird Pro is $5 a month if you want your links hosted.`, html: `As of ${CHECKED_LABEL}: Starter is free, Business is $18 and Business + AI is $24 per user a month billed monthly, and paying yearly saves up to 17% (<a href="https://www.loom.com/pricing">Loom pricing</a>). Enterprise is priced on request. Reelbird is free, with no per-user price; optional <a href="/pricing/">Reelbird Pro</a> is $5 a month if you want your links hosted.` },
+  { id: "loom-price", q: "How much does Loom cost?", a: `As of ${CHECKED_LABEL}: Starter is free, Business is $18 and Business + AI is $24 per user a month billed monthly, and paying yearly saves up to 17%. Enterprise is priced on request. Reelbird is free, with no per-user price; optional Reelbird Pro is ${PRO.price} a month if you want your links hosted.`, html: `As of ${CHECKED_LABEL}: Starter is free, Business is $18 and Business + AI is $24 per user a month billed monthly, and paying yearly saves up to 17% (<a href="https://www.loom.com/pricing">Loom pricing</a>). Enterprise is priced on request. Reelbird is free, with no per-user price; optional <a href="/pricing/">Reelbird Pro</a> is ${PRO.price} a month if you want your links hosted.` },
   { id: "free-no-limit", q: "Is there a free Loom alternative without a 5-minute limit?", a: "Reelbird is one, for the Mac: free, MIT licensed, no length limit, and a share link on your clipboard when you stop. Other open-source options: Cap has instant links too, but its free plan is for personal use and caps share links at 5 minutes; OpenScreen is free and cross-platform but has no share links.", html: `Reelbird is one, for the Mac: free, MIT licensed, no length limit, and a share link on your clipboard when you stop. Other open-source options: Cap has instant links too, but its free plan is for personal use and caps share links at 5 minutes; OpenScreen is free and cross-platform but has no share links. See the <a href="/compare/">comparison</a>.` },
   { id: "loom-move", q: "Can I move my Loom videos to Reelbird?", a: "Not directly. Reelbird has no Loom importer. On a paid Loom plan you can download each video as an MP4 and keep it; Starter users can't download. New recordings in Reelbird stay on your Mac from the start." },
   { id: "where", q: "Where are my Reelbird videos stored?", a: "On your Mac, in ~/Movies/Reelbird, as standard MP4 files. A shared video is also copied to the bucket you set up, or to Reelbird Pro's storage if you use Pro, and nowhere else.", html: "On your Mac, in <code>~/Movies/Reelbird</code>, as standard MP4 files. A shared video is also copied to the bucket you set up, or to Reelbird Pro's storage if you use Pro, and nowhere else." },
   { id: "viewers", q: "Do viewers need an account or an app?", a: "No. The link opens a plain web page in any browser. Links are unlisted, not secret. Anyone with the link can watch." },
-  { id: "server", q: "Do I have to run a server for links?", a: "No. Reelbird uploads a small viewer page and the video straight to an S3-compatible bucket you own. There's no database or server to run, and setup takes about ten minutes, once. If you'd rather skip that, Reelbird Pro hosts your links for $5 a month.", html: "No. Reelbird uploads a small viewer page and the video straight to an S3-compatible bucket you own. There's no database or server to run, and <a href=\"/docs/sharing/\">sharing setup</a> takes about ten minutes, once. If you'd rather skip that, <a href=\"/pricing/\">Reelbird Pro</a> hosts your links for $5 a month." },
+  { id: "server", q: "Do I have to run a server for links?", a: `No. Reelbird uploads a small viewer page and the video straight to an S3-compatible bucket you own. There's no database or server to run, and setup takes about ten minutes, once. If you'd rather skip that, Reelbird Pro hosts your links for ${PRO.price} a month.`, html: `No. Reelbird uploads a small viewer page and the video straight to an S3-compatible bucket you own. There's no database or server to run, and <a href="/docs/sharing/">sharing setup</a> takes about ten minutes, once. If you'd rather skip that, <a href="/pricing/">Reelbird Pro</a> hosts your links for ${PRO.price} a month.` },
   { id: "teams", q: "Is Reelbird good for teams?", a: "It works for anyone who can open a link, but it has no comments, reactions or shared workspace. Reelbird Pro shows views and where people stopped watching. If your team relies on comments and workspaces, Loom does more." },
 ];
 ---
@@ -19,12 +20,12 @@ const faq = [
   path="/loom-alternative/"
   og="loom-alternative"
   title="A free, open-source Loom alternative for Mac"
-  answer="Reelbird is a free, open-source Loom alternative for Mac that you can self-host. Like Loom, it copies a share link the moment you stop recording. Unlike Loom, the link points at a storage bucket you own, such as Cloudflare R2, with no server to run, or at Reelbird Pro's hosting for $5 a month. There's no 5-minute limit, no 25-video cap and no 720p ceiling, and every take stays on your Mac as MP4 files. Later you can add auto-zoom, captions and blurs and update the video under the same link."
+  answer={`Reelbird is a free, open-source Loom alternative for Mac that you can self-host. Like Loom, it copies a share link the moment you stop recording. Unlike Loom, the link points at a storage bucket you own, such as Cloudflare R2, with no server to run, or at Reelbird Pro's hosting for ${PRO.price} a month. There's no 5-minute limit, no 25-video cap and no 720p ceiling, and every take stays on your Mac as MP4 files. Later you can add auto-zoom, captions and blurs and update the video under the same link.`}
   verdict="Reelbird vs Loom in one line: Loom is the better team tool on every platform; Reelbird is the free Mac recorder that gives you the link, the files and the polish without a plan to upgrade."
   rival="loom"
   dateModified="2026-11-22"
   rows={[
-    ["Price", "Free, MIT licensed. Optional Reelbird Pro, $5 a month, hosts your links", "Starter free. Business $18 and Business + AI $24 per user a month, billed monthly"],
+    ["Price", `Free, MIT licensed. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "Starter free. Business $18 and Business + AI $24 per user a month, billed monthly"],
     ["Free-plan limits", "None set by Reelbird", "25 videos per person, 5 minutes each, up to 720p"],
     ["Keep the file", "Every take is a folder of MP4s on your Mac. Export MP4, HEVC, ProRes or GIF", "Starter can't download. Business and up can"],
     ["Share links", "Copied when you stop. Hosted in your own S3 or R2 bucket for free, or by Reelbird Pro. The same link updates after you edit", "Copied when you stop. Hosted on Loom's cloud"],
@@ -38,7 +39,7 @@ const faq = [
   better={[
     "You or your viewers are on Windows, the web or phones. Reelbird is Mac only.",
     "Your team relies on comments, reactions and shared workspaces. Reelbird has none of these.",
-    "You want free hosted links with nothing to set up. Reelbird's free links need a bucket you own (about ten minutes, once); its hosted links need Pro, $5 a month.",
+    `You want free hosted links with nothing to set up. Reelbird's free links need a bucket you own (about ten minutes, once); its hosted links need Pro, ${PRO.price} a month.`,
   ]}
   ours={[
     "You record on a Mac and want links without a subscription, a seat count or a 5-minute stop.",
@@ -46,7 +47,7 @@ const faq = [
     "You want the link to get better after you send it: auto-zoom, trims and captions, then <strong>Update link</strong>.",
     "You'd rather your videos sit in your own storage than someone else's: a <a href=\"#self-hosted\">self-hosted Loom alternative</a> with no server to run. <a href=\"/privacy/\">No account, no telemetry</a>.",
     "You want the link to read as a how-to too: every take has a <a href=\"/features/step-by-step-guides/\">step-by-step guide</a> and Click-through next to the video.",
-    "You want Loom-style hosted links and view counts without per-seat pricing: <a href=\"/pricing/\">Reelbird Pro</a> is $5 a month, and the recorder stays free.",
+    `You want Loom-style hosted links and view counts without per-seat pricing: <a href="/pricing/">Reelbird Pro</a> is ${PRO.price} a month, and the recorder stays free.`,
   ]}
   others={{
     id: "others",
@@ -54,7 +55,7 @@ const faq = [
     intro: "If Reelbird isn't the fit, these are the other common choices on a Mac. Only Cap and Tella host a link for you; OBS and the recorder built into macOS save a file you send yourself.",
     columns: ["App", "Price", "Free plan", "Platforms", "Share links"],
     rows: [
-      ["Reelbird", "Free, MIT. Optional Reelbird Pro, $5 a month, hosts your links", "Everything, with no length limit", "macOS 15 or later", "Copied when you stop. Your own bucket, or Reelbird Pro"],
+      ["Reelbird", `Free, MIT. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "Everything, with no length limit", "macOS 15 or later", "Copied when you stop. Your own bucket, or Reelbird Pro"],
       ["<a href=\"https://cap.so/pricing\">Cap</a>", "Desktop licence $29 a year or $58 once. Pro $12 per user a month, or $8.16 billed yearly", "Personal use only. 25 share links a month, up to 5 minutes each", "macOS, Windows (beta), Linux", "Yes, in Instant mode, hosted by Cap. Your own S3 bucket needs Pro"],
       ["<a href=\"https://www.tella.com/pricing\">Tella</a>", "Pro $13 and Premium $19 per user a month, billed yearly", "No free plan. A 7-day trial", "Mac, Windows, Chrome", "Yes, hosted by Tella, with viewer analytics"],
       ["<a href=\"https://obsproject.com/\">OBS Studio</a>", "Free, GPL-2.0", "Everything", "macOS, Windows, Linux", "No. It records to a file. Made for streaming as well as recording, with more settings to learn"],
@@ -86,7 +87,7 @@ const faq = [
       <li><strong>Unlisted, not secret.</strong> Anyone with a link can watch it. Stop sharing deletes every file under that link.</li>
       <li><strong>From the terminal and CI</strong> too: the <code>reelbird</code> command line tool uses the same settings, or environment variables.</li>
     </ul>
-    <p>Setup takes about ten minutes, once. Follow <a href="/guides/self-host-screen-recording-links-cloudflare-r2/">self-hosted share links on Cloudflare R2</a>, step by step, or the <a href="/docs/sharing/">sharing docs</a> for S3, B2 and MinIO. If you'd rather not run anything, <a href="/pricing/">Reelbird Pro</a> hosts the links for $5 a month.</p>
+    <p>Setup takes about ten minutes, once. Follow <a href="/guides/self-host-screen-recording-links-cloudflare-r2/">self-hosted share links on Cloudflare R2</a>, step by step, or the <a href="/docs/sharing/">sharing docs</a> for S3, B2 and MinIO. If you'd rather not run anything, <a href="/pricing/">Reelbird Pro</a> hosts the links for {PRO.price} a month.</p>
     <p>Cap is the other open-source option here. You can self-host its whole server (web app, database, media server and storage) with Docker Compose, and pointing Cap's hosted plan at your own S3 bucket needs Cap Pro (checked 7 November 2026). See <a href="/cap-alternative/">Reelbird vs Cap</a>.</p>
   </section>
 </Alt>

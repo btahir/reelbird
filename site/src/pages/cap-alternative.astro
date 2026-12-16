@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../config/site";
 import Alt from "../layouts/Alt.astro";
 const faq = [
   { id: "cap-free", q: "Is Cap free?", a: "For personal use. As of 7 November 2026, Cap's free plan includes Studio mode and local recording, plus 25 share links a month of up to 5 minutes each, for personal use only. Commercial use needs the Desktop licence ($29 a year or $58 once) or Cap Pro ($12 per user a month, or $8.16 billed yearly). Reelbird is MIT licensed, so it's free for commercial use too.", html: "For personal use. As of 7 November 2026, Cap's free plan includes Studio mode and local recording, plus 25 share links a month of up to 5 minutes each, for personal use only. Commercial use needs the Desktop licence ($29 a year or $58 once) or Cap Pro ($12 per user a month, or $8.16 billed yearly), per <a href=\"https://cap.so/pricing\">Cap pricing</a>. Reelbird is MIT licensed, so it's free for commercial use too." },
@@ -20,7 +21,7 @@ const faq = [
   rival="cap"
   datePublished="2026-11-07"
   rows={[
-    ["Price", "Free, MIT licensed, including commercial use. Optional Reelbird Pro, $5 a month, hosts your links", "Free for personal use. Desktop licence $29 a year or $58 once. Pro $12 per user a month, or $8.16 billed yearly"],
+    ["Price", `Free, MIT licensed, including commercial use. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "Free for personal use. Desktop licence $29 a year or $58 once. Pro $12 per user a month, or $8.16 billed yearly"],
     ["Free plan", "Everything, with no length or link limit set by Reelbird", "Personal use only. 25 share links a month, up to 5 minutes each"],
     ["Licence", "MIT", "Mostly AGPLv3; the cap-camera and scap crates are MIT"],
     ["Link and polish", "One take: the link is copied when you stop, then Update link swaps in the polished video at the same URL", "Separate modes: Instant uploads while you record and links when you stop; Studio records locally for the editor"],

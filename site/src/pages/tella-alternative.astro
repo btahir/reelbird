@@ -1,7 +1,8 @@
 ---
+import { PRO } from "../config/site";
 import Alt from "../layouts/Alt.astro";
 const faq = [
-  { id: "tella-free", q: "Is Tella free?", a: "No. As of 7 November 2026 Tella has no free plan, only a 7-day free trial. Pro is $13 and Premium $19 per user a month, billed yearly. Reelbird is free and MIT licensed; optional Reelbird Pro is $5 a month if you want your links hosted.", html: "No. As of 7 November 2026 Tella has no free plan, only a 7-day free trial. Pro is $13 and Premium $19 per user a month, billed yearly (<a href=\"https://www.tella.com/pricing\">Tella pricing</a>). Reelbird is free and MIT licensed; optional <a href=\"/pricing/\">Reelbird Pro</a> is $5 a month if you want your links hosted." },
+  { id: "tella-free", q: "Is Tella free?", a: `No. As of 7 November 2026 Tella has no free plan, only a 7-day free trial. Pro is $13 and Premium $19 per user a month, billed yearly. Reelbird is free and MIT licensed; optional Reelbird Pro is ${PRO.price} a month if you want your links hosted.`, html: `No. As of 7 November 2026 Tella has no free plan, only a 7-day free trial. Pro is $13 and Premium $19 per user a month, billed yearly (<a href="https://www.tella.com/pricing">Tella pricing</a>). Reelbird is free and MIT licensed; optional <a href="/pricing/">Reelbird Pro</a> is ${PRO.price} a month if you want your links hosted.` },
   { id: "free-tella", q: "Is there a free Tella alternative for Mac?", a: "Reelbird is one: free, open source and native to the Mac, with auto-zoom, captions, camera layouts and a share link the moment you stop. It doesn't have Tella's browser editor, team workspace or Windows app." },
   { id: "auto-zoom", q: "Do both have auto-zoom?", a: "Yes. Tella lists zoom effects and auto zoom. Reelbird plans zooms from your clicks and typing, with one intensity slider, and every zoom is editable on the timeline." },
   { id: "files", q: "Where do my videos live?", a: "With Tella, in Tella's cloud, and you can download them. With Reelbird, every take is a folder of MP4 files on your Mac from the start; a shared video also goes to your own bucket or to Reelbird Pro." },
@@ -14,12 +15,12 @@ const faq = [
   path="/tella-alternative/"
   og="tella-alternative"
   title="A free Tella alternative for Mac"
-  answer="Reelbird is a free, open-source Tella alternative for the Mac. Like Tella, it zooms automatically, adds captions and gives you a link to share. Unlike Tella, which has no free plan and costs $13 or $19 per user a month billed yearly, Reelbird is free, copies the link the moment you stop, keeps every take as MP4 files on your Mac and hosts links in your own bucket or on Reelbird Pro for $5 a month. Tella is the better pick for teams that edit in the browser and work on Windows too."
+  answer={`Reelbird is a free, open-source Tella alternative for the Mac. Like Tella, it zooms automatically, adds captions and gives you a link to share. Unlike Tella, which has no free plan and costs $13 or $19 per user a month billed yearly, Reelbird is free, copies the link the moment you stop, keeps every take as MP4 files on your Mac and hosts links in your own bucket or on Reelbird Pro for ${PRO.price} a month. Tella is the better pick for teams that edit in the browser and work on Windows too.`}
   verdict="Reelbird vs Tella in one line: Tella is a hosted team workspace for polished walkthroughs; Reelbird is a free Mac recorder that gives you the link first and the polish later."
   rival="tella"
   datePublished="2026-11-07"
   rows={[
-    ["Price", "Free, MIT licensed. Optional Reelbird Pro, $5 a month, hosts your links", "Pro $13 and Premium $19 per user a month, billed yearly"],
+    ["Price", `Free, MIT licensed. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "Pro $13 and Premium $19 per user a month, billed yearly"],
     ["Free plan", "Everything, with no limits set by Reelbird", "No free plan. A 7-day free trial"],
     ["Share links", "Copied the moment you stop, then updated in place after editing. Your own bucket, or Reelbird Pro", "Hosted by Tella. Custom domain on Premium"],
     ["Auto-zoom", "Planned from clicks and typing; every zoom editable", "Zoom effects and auto zoom"],

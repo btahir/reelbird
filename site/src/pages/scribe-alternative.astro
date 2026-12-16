@@ -1,4 +1,5 @@
 ---
+import { PRO } from "../config/site";
 import Alt from "../layouts/Alt.astro";
 import { GUIDE_TOOLS } from "../data/compare";
 const scribe = GUIDE_TOOLS.find((t) => t.id === "scribe")!;
@@ -27,7 +28,7 @@ const faq = [
   clip={false}
   factsHeading="Reelbird vs Scribe, side by side"
   rows={[
-    ["Price", "Free, MIT licensed. Optional Reelbird Pro, $5 a month, hosts your links", scribe.price],
+    ["Price", `Free, MIT licensed. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, scribe.price],
     ["Free plan", "Everything, including exports and desktop capture", scribe.freePlan],
     ["What it captures", "Any display, window or area on your Mac, with camera, mic and system audio. Steps from clicks, and from typing and shortcuts when keystroke recording is on", "Clicks in the browser; desktop apps on Pro"],
     ["What you share", "One link with Video, Guide and Click-through views. Viewers can copy text out of the paused video", "A guide with screenshots, by link or embed"],
@@ -54,7 +55,7 @@ const faq = [
     intro: "Tango works much like Scribe: guides from clicks in the browser, with desktop capture and exports on paid plans.",
     columns: ["App", "Price", "Free plan", "Capture", "Exports"],
     rows: [
-      ["Reelbird", "Free, MIT. Optional Reelbird Pro, $5 a month, hosts your links", "Everything", "Any Mac app, as video plus steps", "Web page, Markdown, Claude skill"],
+      ["Reelbird", `Free, MIT. Optional Reelbird Pro, ${PRO.price} a month, hosts your links`, "Everything", "Any Mac app, as video plus steps", "Web page, Markdown, Claude skill"],
       ["<a href=\"https://scribe.com/pricing\">Scribe</a>", scribe.price, scribe.freePlan, "Browser; desktop on Pro", scribe.exports],
       ["<a href=\"https://www.tango.ai/pricing\">Tango</a>", tango.price, tango.freePlan, "Browser; desktop on Pro", tango.exports],
     ],
