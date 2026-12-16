@@ -271,7 +271,7 @@ struct SharePanel: View {
                 .buttonStyle(PrimaryButtonStyle())
             } else if !model.shareConfigured {
                 Text("Share a link in one click").font(.system(size: 14, weight: .semibold))
-                Text("Reelbird Pro hosts this video and shows how many people watched and where they stopped. $5 a month, cancel any time. Or share from your own storage bucket, free.")
+                Text("Reelbird Pro hosts this video and shows how many people watched and where they stopped. $10 a month, cancel any time. Or share from your own storage bucket, free.")
                     .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: Theme.Space.s) {
                     Button("Get Reelbird Pro") {

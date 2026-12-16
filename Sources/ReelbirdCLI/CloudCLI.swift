@@ -74,7 +74,7 @@ enum CloudCLI {
         let account = try await wrap { try await start.wait() }
         let text = account.isPro
             ? "Signed in as \(account.email) (Pro). New links are hosted by Reelbird."
-            : "Signed in as \(account.email). Hosted links need Reelbird Pro ($5/month): \(account.server)/upgrade"
+            : "Signed in as \(account.email). Hosted links need Reelbird Pro ($10/month): \(account.server)/upgrade"
         return Report(json: ["signedIn": true, "email": .string(account.email), "plan": .string(account.plan), "server": .string(account.server)],
                       text: text)
     }
@@ -97,7 +97,7 @@ enum CloudCLI {
           Links     \(links)
           Storage   \(Format.bytes(me.usage.storageBytes))\(me.plan == "pro" ? " of \(Format.bytes(me.limits.storageBytes))" : "")
           Shares to \(target)
-          \(me.plan == "pro" ? "Manage    \(me.accountURL)" : "Upgrade   \(me.upgradeURL ?? me.accountURL)  ($5/month)")
+          \(me.plan == "pro" ? "Manage    \(me.accountURL)" : "Upgrade   \(me.upgradeURL ?? me.accountURL)  ($10/month)")
         """)
     }
 
@@ -107,7 +107,7 @@ enum CloudCLI {
             let (_, account) = try signedIn()
             try CloudSettings.setEnabled(true)
             return Report(json: ["target": "cloud", "pro": .bool(account.isPro)],
-                          text: account.isPro ? "New links are hosted by Reelbird." : "Hosting is on; it starts once the account has Pro ($5/month): \(account.server)/upgrade")
+                          text: account.isPro ? "New links are hosted by Reelbird." : "Hosting is on; it starts once the account has Pro ($10/month): \(account.server)/upgrade")
         case "bucket":
             guard ShareSettings.ownBucket() != nil else {
                 throw CLIError("No bucket is set up.", code: .unavailable, hint: "Run `reelbird config share …` first.")

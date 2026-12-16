@@ -29,7 +29,7 @@
   <img src="brand/media/demo.gif" alt="Reelbird zooming in on a click, the link being copied, then zooming back out" width="800">
 </p>
 
-It's a native Swift app with no account needed and no telemetry: share links point at a storage bucket you own, such as Cloudflare R2, or, if you'd rather not set one up, at Reelbird Pro's hosting ($5 a month, with viewer analytics). It includes a command-line tool and an MCP server, so coding agents can record and share demos too. You can download it, signed and notarised by Apple, or build it from source, on macOS 15 or later.
+It's a native Swift app with no account needed and no telemetry: share links point at a storage bucket you own, such as Cloudflare R2, or, if you'd rather not set one up, at Reelbird Pro's hosting ($10 a month, with viewer analytics). It includes a command-line tool and an MCP server, so coding agents can record and share demos too. You can download it, signed and notarised by Apple, or build it from source, on macOS 15 or later.
 
 **Why not just use Loom or Screen Studio?** Loom's free plan stops each video at 5 minutes and won't let you download it; Screen Studio costs $29 a month and gives you a link only after you export. Reelbird gives you the link when you stop and the auto-zoom polish later, under the same link, for free. [How it compares](#how-it-compares).
 
@@ -76,7 +76,7 @@ It's a native Swift app with no account needed and no telemetry: share links poi
 
 **Audio that sounds finished.** **Auto level** brings your voice to a steady −16 LUFS with a true-peak limiter. **Enhance voice** removes background noise and evens out your voice on your Mac, with a strength control and a blend back to the original; the raw microphone track is never changed. **Lower under voice** turns system audio down while you talk.
 
-**Instant share links to your own bucket.** With **Share while recording** on, Reelbird uploads a 1080p stream as you record and copies the link the moment you stop. After editing, **Update link** replaces the video and keeps the URL. Links to your own bucket are free; setup is in [docs/SHARING.md](docs/SHARING.md). Or skip the setup with [Reelbird Pro](https://reelbird.app/pricing/) ($5 a month), which hosts your links and shows how many people watched and where they stopped.
+**Instant share links to your own bucket.** With **Share while recording** on, Reelbird uploads a 1080p stream as you record and copies the link the moment you stop. After editing, **Update link** replaces the video and keeps the URL. Links to your own bucket are free; setup is in [docs/SHARING.md](docs/SHARING.md). Or skip the setup with [Reelbird Pro](https://reelbird.app/pricing/) ($10 a month), which hosts your links and shows how many people watched and where they stopped.
 
 **Captions on your Mac.** Pick the language and press **Generate Captions**: Apple's on-device speech recognition writes the transcript. Then choose a look: Classic, Highlight (the spoken word lights up), Marker (a highlighter box follows your words), or Pop, One Word and Slam for short social clips, in five colour sets and three sizes. Captions sit under the video when there's room, and move to the top while you work near the bottom of the screen. Double-click a line to fix a word without breaking its timing, or hide a line. Share links also offer the captions as a track viewers can turn on. **Clean Up** (W, the wand under the video) tightens the whole take in one go: long pauses get shorter, ums and dead time at the start and end go, and silent typing and waiting speed up. Review plays, puts back or applies each change; Undo puts everything back. From the command line, `reelbird suggest` writes a title and chapters with Apple's on-device model on Macs with Apple Intelligence. No API keys. Markers you drop while recording show as flags on the timeline, and **Use Markers as Chapters** turns them into the chapter list on the share page.
 
@@ -92,7 +92,7 @@ It's a native Swift app with no account needed and no telemetry: share links poi
 
 | | Reelbird | Loom | Screen Studio | Cap | OpenScreen |
 |---|---|---|---|---|---|
-| Price | Free; optional Pro $5/mo for hosted links | Free plan; Business $18/user/mo | $29/mo, or $9/mo billed yearly | Free for personal use; paid from $29/yr | Free |
+| Price | Free; optional Pro $10/mo for hosted links | Free plan; Business $18/user/mo | $29/mo, or $9/mo billed yearly | Free for personal use; paid from $29/yr | Free |
 | Free-plan limits | None | 25 videos, 5 min each, 720p | No free plan listed | Personal use, 5-min links | None |
 | Open source | MIT | No | No | AGPLv3 (some parts MIT) | MIT |
 | Link when you stop | Yes, to your own bucket or Pro hosting | Yes, on Loom's cloud | After export | Yes (Instant mode) | No links |
@@ -107,7 +107,7 @@ Checked 12 October 2026 on each vendor's own pages: [Loom pricing](https://www.l
 
 ## Download
 
-[**Download Reelbird 0.4.1**](https://github.com/btahir/reelbird/releases/latest/download/Reelbird-0.4.1.zip) for Apple silicon Macs on macOS 15 or later (8.4 MB).
+[**Download Reelbird 0.4.2**](https://github.com/btahir/reelbird/releases/latest/download/Reelbird-0.4.2.zip) for Apple silicon Macs on macOS 15 or later (8.4 MB).
 
 Unzip it, drag **Reelbird** to your Applications folder and open it. It's signed with an Apple Developer ID and notarised by Apple, so it opens like any other app, and macOS keeps your permissions across updates. The SHA-256 of each zip is listed on its [release page](https://github.com/btahir/reelbird/releases).
 
@@ -306,7 +306,7 @@ Recording through an agent needs Screen Recording permission for the app that ru
 
 ## Sharing
 
-Sharing is optional; recording, editing and exporting work without it, with no watermark. Share links point at a storage bucket **you** own, for free, or at Reelbird Pro ($5 a month): sign in under Settings › Sharing › Reelbird Pro and Share works with nothing to set up, plus anonymous analytics on how many people watched and where they stopped ([details](docs/SHARING.md#reelbird-pro-no-setup)). When you share to your own bucket, Reelbird uploads a small viewer page and the video to `https://<your public URL>/r/<id>/`, signed with your own keys; with Pro the link is `https://watch.reelbird.app/r/<id>/`. Anyone with the link can watch in a browser, and the link never changes, even after **Update link**.
+Sharing is optional; recording, editing and exporting work without it, with no watermark. Share links point at a storage bucket **you** own, for free, or at Reelbird Pro ($10 a month): sign in under Settings › Sharing › Reelbird Pro and Share works with nothing to set up, plus anonymous analytics on how many people watched and where they stopped ([details](docs/SHARING.md#reelbird-pro-no-setup)). When you share to your own bucket, Reelbird uploads a small viewer page and the video to `https://<your public URL>/r/<id>/`, signed with your own keys; with Pro the link is `https://watch.reelbird.app/r/<id>/`. Anyone with the link can watch in a browser, and the link never changes, even after **Update link**.
 
 Cloudflare R2 is the recommended host: no download (egress) fees, and the free tier includes 10 GB of storage. Setup takes about ten minutes, once:
 
@@ -373,6 +373,6 @@ Bug reports, fixes and features are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) 
 
 ## Support Reelbird
 
-Reelbird is free and always will be. [Reelbird Pro](https://reelbird.app/pricing/) pays for it: $5 a month for hosted share links with view analytics, if you'd rather not set up a bucket. Stars, bug reports and pull requests help too.
+Reelbird is free and always will be. [Reelbird Pro](https://reelbird.app/pricing/) pays for it: $10 a month for hosted share links with view analytics, if you'd rather not set up a bucket. Stars, bug reports and pull requests help too.
 
 <sub>The Reelbird website is hosted on <a href="https://shiptiffin.com">ShipTiffin</a>, which puts all your apps on one server you own. It's open source too: <a href="https://github.com/shiptiffin/tiffin">shiptiffin/tiffin</a>.</sub>

@@ -2,7 +2,7 @@
 // They follow brand/colors.md and the website (reelbird.app): paper and ink, coral for the one thing
 // to press, Fraunces headings, Instrument Sans text, Commit Mono for codes. Fonts and icons are served
 // from /assets (see assets.ts), so the pages load nothing from other hosts.
-import { config } from "./config";
+import { config, PRO_PRICE } from "./config";
 import { umamiTag } from "./viewer";
 import { asset } from "./assets";
 import type { Stats } from "./stats";
@@ -12,7 +12,6 @@ export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 
 const SITE = "https://reelbird.app";
-export const PRICE = "$5";
 export const CONTACT = "hello@reelbird.app";
 
 // The robin from brand/logo.svg, recoloured to follow the theme. The record dot stays coral.
@@ -222,7 +221,7 @@ export function notFoundPage(message = "This link doesn't exist, or its owner de
 /** watch.reelbird.app itself. Signed-in people go to their links (see index.ts); this is for everyone else. */
 export function homePage() {
   return layout("Reelbird Pro", solo(`<h1>Reelbird Pro</h1>
-<p class="lede">Hosted share links and viewer analytics for Reelbird, the free screen recorder for Mac. ${PRICE} a month.</p>
+<p class="lede">Hosted share links and viewer analytics for Reelbird, the free screen recorder for Mac. ${PRO_PRICE} a month.</p>
 <div class="stack"><a class="btn primary block" href="/login">Sign in</a></div>
 <p class="fine">New here? <a href="${SITE}/pricing/">See what Pro includes</a> or <a href="${SITE}/download/">download Reelbird</a>, free.</p>`), { narrow: true });
 }
@@ -338,7 +337,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString
 /** What Pro is, said the same way on the account and stats pages. The coral button is the one coral thing. */
 function offer(lead: string, note: string) {
   return `<section class="offer" aria-labelledby="offer-title"><div>
-<h2 id="offer-title">${lead}</h2><p class="price">${PRICE} <span>a month</span></p>
+<h2 id="offer-title">${lead}</h2><p class="price">${PRO_PRICE} <span>a month</span></p>
 <ul>
 <li>${ICONS.check}<span>Share from Reelbird with nothing to set up</span></li>
 <li>${ICONS.check}<span>Unlimited links and 100 GB of video</span></li>
@@ -448,7 +447,7 @@ export function statsPage(user: User, s: Stats) {
   const pageTitle = `${title} · Reelbird Pro`;
   if (s.locked) {
     return layout(pageTitle, `<div class="wrap">${head}${facts}
-<div class="locked"><h2>See how it's watched</h2><p>Pro shows how many people watched, where they stopped, where they came from and every recent view.${s.views ? ` ${plural(s.views, "view is", "views are")} already counted for this link.` : ""}</p><a class="btn primary" href="/upgrade">Upgrade to Pro · ${PRICE} a month</a></div>${deleteForm(s.id)}</div>${COPY_SCRIPT}`, { user });
+<div class="locked"><h2>See how it's watched</h2><p>Pro shows how many people watched, where they stopped, where they came from and every recent view.${s.views ? ` ${plural(s.views, "view is", "views are")} already counted for this link.` : ""}</p><a class="btn primary" href="/upgrade">Upgrade to Pro · ${PRO_PRICE} a month</a></div>${deleteForm(s.id)}</div>${COPY_SCRIPT}`, { user });
   }
   const maxDay = Math.max(1, ...s.byDay.map((d) => d.views));
   const bars = s.byDay.map((d) => `<i class="${d.views ? "" : "zero"}" style="height:${d.views ? Math.max(4, (d.views / maxDay) * 100) : 2}%" title="${esc(fmtDate(d.day + "T12:00:00Z"))}: ${plural(d.views, "view")}"></i>`).join("");

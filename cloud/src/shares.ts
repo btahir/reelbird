@@ -1,5 +1,5 @@
 // Hosted links: who owns which share, upload keys limited to one share's folder, plan limits.
-import { config, plans, type Plan } from "./config";
+import { config, PRO_PRICE, plans, type Plan } from "./config";
 import { sql } from "./db";
 import { R2 } from "./r2";
 import type { User } from "./auth";
@@ -51,7 +51,7 @@ export async function credentials(user: User, id: string, title: string | null) 
       // the subscription ended). The day counts from when the link was made, so renewing can't extend it.
       if (user.plan !== "pro") {
         const [recent] = await tx`select 1 from shares where id = ${id} and created_at > now() - interval '1 day'`;
-        if (!recent) throw new ShareRefusal(402, "ProRequired", `Updating hosted links needs Reelbird Pro ($5/month): ${config.publicURL}/upgrade`);
+        if (!recent) throw new ShareRefusal(402, "ProRequired", `Updating hosted links needs Reelbird Pro (${PRO_PRICE}/month): ${config.publicURL}/upgrade`);
       }
       // Storage counts on every renewal, not just for new links, so one link can't grow past the plan.
       const [u] = await tx<{ bytes: string }[]>`
@@ -67,7 +67,7 @@ export async function credentials(user: User, id: string, title: string | null) 
     }
     if (user.plan !== "pro") {
       throw new ShareRefusal(402, "ProRequired",
-        `Hosted links are part of Reelbird Pro ($5/month): ${config.publicURL}/upgrade. Or share to your own bucket for free.`);
+        `Hosted links are part of Reelbird Pro (${PRO_PRICE}/month): ${config.publicURL}/upgrade. Or share to your own bucket for free.`);
     }
     const p = plans[user.plan];
     const [u] = await tx<{ n: number; bytes: string }[]>`

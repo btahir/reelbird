@@ -9,6 +9,8 @@ function need(name: string): string {
 export const UMAMI_ORIGIN = "https://project-analytics.shiptiffin.app";
 const umamiId = process.env.PUBLIC_UMAMI_WEBSITE_ID?.trim() ?? "";
 
+export const PRO_PRICE = "$10";
+
 export const config = {
   umamiWebsiteId: /^[0-9a-f-]{36}$/i.test(umamiId) ? umamiId : "",
   port: Number(process.env.PORT ?? 8788),

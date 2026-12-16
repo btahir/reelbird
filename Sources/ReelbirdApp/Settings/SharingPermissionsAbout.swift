@@ -282,7 +282,7 @@ struct SharingSettings: View {
     /// What Pro is, in one place (signed out, and signed in without Pro).
     private var proPitch: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Reelbird Pro · $5 a month").font(.system(size: 12, weight: .semibold))
+            Text("Reelbird Pro · $10 a month").font(.system(size: 12, weight: .semibold))
             Text("Share from Reelbird with nothing to set up: unlimited links, 100 GB of video, and anonymous analytics: how many people watched, where they stopped and where they came from. Cancel any time.")
                 .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }

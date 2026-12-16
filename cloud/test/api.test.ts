@@ -281,14 +281,14 @@ test("signing out revokes the app token", async () => {
 const stripeEvent = async (type: string, object: object, id = "evt_" + crypto.randomUUID().replaceAll("-", "")) => {
   return tiffinDelivery({ id, type, data: { object } });
 };
-const PRO = "prod_VTSee5NkgzYUpl", PRO_LINK = "plink_1USVjtBbj7zje3qW3ZISlMYw", DONATION = "prod_VKMxHgIqwzOiCj";
-const sub = (id: string, customer: string, status: string, product = PRO) => ({
+const PRO = "prod_VTSee5NkgzYUpl", PRO_LINK = "plink_1Un7eSBbj7zje3qW51i9QkVP", DONATION = "prod_VKMxHgIqwzOiCj";
+const sub = (id: string, customer: string, status: string, product = PRO, amount = 1000) => ({
   id, object: "subscription", customer, status,
-  items: { data: [{ quantity: 1, current_period_end: 1_800_000_000, price: { unit_amount: 500, currency: "usd", product, recurring: { interval: "month" } } }] },
+  items: { data: [{ quantity: 1, current_period_end: 1_800_000_000, price: { unit_amount: amount, currency: "usd", product, recurring: { interval: "month" } } }] },
 });
 const checkout = (customer: string, subscription: string, extra: object = {}) => ({
   object: "checkout.session", mode: "subscription", customer, subscription, payment_link: PRO_LINK,
-  payment_status: "paid", amount_total: 500, currency: "usd", ...extra,
+  payment_status: "paid", amount_total: 1000, currency: "usd", ...extra,
 });
 const plan = async (bearer: string) => (await (await call("/api/me", { bearer })).json()).plan;
 
@@ -320,7 +320,7 @@ test("paying through the Pro link makes the account Pro; cancelling ends it", as
   const up = await call("/upgrade", { cookie: carol.cookie });
   expect(up.status).toBe(302);
   const link = new URL(up.headers.get("location")!);
-  expect(link.toString()).toStartWith("https://buy.stripe.com/5kQ8wO88gaXs9h57Yn3ks05?");
+  expect(link.toString()).toStartWith("https://buy.stripe.com/aFaeVc2NWfdIeBp0vV3ks0a?");
   const ref = link.searchParams.get("client_reference_id")!;
   expect(link.searchParams.get("prefilled_email")).toBe("carol@example.com");
 
@@ -349,6 +349,20 @@ test("paying through the Pro link makes the account Pro; cancelling ends it", as
   expect(await plan(carol.token)).toBe("free");
 });
 
+test("legacy $5 subscriptions retain Pro on renewal, including a delayed old link checkout", async () => {
+  const cookie = await webLogin("legacy@example.com");
+  const account = async () => (await call("/account", { cookie })).text();
+  expect(await account()).toContain("$10");
+  const ref = new URL((await call("/upgrade", { cookie })).headers.get("location")!).searchParams.get("client_reference_id")!;
+  await stripeEvent("checkout.session.completed", checkout("cus_legacy", "sub_legacy", {
+    payment_link: "plink_1USVjtBbj7zje3qW3ZISlMYw", amount_total: 500, client_reference_id: ref,
+  }));
+  expect(await account()).toContain("Manage billing");
+  expect((await stripeEvent("customer.subscription.updated", sub("sub_legacy", "cus_legacy", "active", PRO, 500))).status).toBe(200);
+  expect((await call("/upgrade", { cookie })).headers.get("location")).toBe("/account");
+  expect(await account()).not.toContain("$10");
+});
+
 test("open-source support tiers and other links grant nothing", async () => {
   const dan = await appLogin("dan@example.com");
   // A checkout through a donation link, even with Dan's account reference, links nothing.
@@ -361,7 +375,7 @@ test("open-source support tiers and other links grant nothing", async () => {
 test("/upgrade asks Stripe for a Reelbird-branded Checkout Session; checkouts from it make Pro", async () => {
   const p = checkoutParams({ id: "00000000-0000-4000-8000-000000000001", email: "gil@example.com" });
   expect(p.get("mode")).toBe("subscription");
-  expect(p.get("line_items[0][price]")).toBe(billing.proPrice);
+  expect(p.get("line_items[0][price]")).toBe("price_1Un7eKBbj7zje3qWw6lAZBY3");
   expect(p.get("client_reference_id")).toBe("00000000-0000-4000-8000-000000000001");
   expect(p.get("customer_email")).toBe("gil@example.com");
   expect(p.get("metadata[app]")).toBe("reelbird");

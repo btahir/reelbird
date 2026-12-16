@@ -1,4 +1,4 @@
-// Stripe billing without an SDK. /upgrade opens a Reelbird-branded Checkout Session ($5/month Pro) made
+// Stripe billing without an SDK. /upgrade opens a Reelbird-branded Checkout Session ($10/month Pro) made
 // with a restricted key (STRIPE_SECRET_KEY, Checkout Sessions write): the Stripe account is shared, and a
 // Payment Link would show the account's own name. Without the key, or when Stripe errors, /upgrade uses
 // the Pro Payment Link instead. Stripe's events, delivered by the Tiffin box, tell us who pays, and Stripe's no-code customer portal
@@ -16,17 +16,25 @@ import { sql } from "./db";
 /** The pool, or the transaction a webhook runs in. */
 type Q = postgres.Sql | postgres.TransactionSql;
 
+const legacyLinkId = "plink_1USVjtBbj7zje3qW3ZISlMYw";
+
+// Ignore stale production overrides for the retired offer. Keep custom Stripe environments working.
+function offerValue(value: string | undefined, retired: string, current: string) {
+  const configured = value?.trim();
+  return configured && configured !== retired ? configured : current;
+}
+
 export const billing = {
   /** The Tiffin box's signing secret: it signs the Stripe events it forwards to /stripe/event (Tiffin-Signature). */
   tiffinSigningSecret: process.env.TIFFIN_QUEUE_SIGNING_SECRET?.trim() || null,
   /** Restricted key for creating branded Checkout Sessions. Without it, /upgrade uses the Payment Link. */
   secretKey: process.env.STRIPE_SECRET_KEY?.trim() || null,
-  /** The $5/month Reelbird Pro price. */
-  proPrice: process.env.STRIPE_PRO_PRICE?.trim() || "price_1USVjUBbj7zje3qWrQ56SdEO",
+  /** The $10/month Reelbird Pro price. */
+  proPrice: offerValue(process.env.STRIPE_PRO_PRICE, "price_1USVjUBbj7zje3qWrQ56SdEO", "price_1Un7eKBbj7zje3qWw6lAZBY3"),
   /** Payment Link for Pro. Gets ?client_reference_id=<account id>&prefilled_email=… appended. */
-  proLink: process.env.STRIPE_PRO_LINK?.trim() || "https://buy.stripe.com/5kQ8wO88gaXs9h57Yn3ks05",
-  /** The same link's ID: only its checkouts link a Stripe customer to an account. */
-  proLinkId: process.env.STRIPE_PRO_LINK_ID?.trim() || "plink_1USVjtBbj7zje3qW3ZISlMYw",
+  proLink: offerValue(process.env.STRIPE_PRO_LINK, "https://buy.stripe.com/5kQ8wO88gaXs9h57Yn3ks05", "https://buy.stripe.com/aFaeVc2NWfdIeBp0vV3ks0a"),
+  /** Current payment link ID. Delayed events from the retired link remain valid. */
+  proLinkId: offerValue(process.env.STRIPE_PRO_LINK_ID, legacyLinkId, "plink_1Un7eSBbj7zje3qW51i9QkVP"),
   /** The Reelbird Pro product: only subscriptions to it count. */
   proProduct: process.env.STRIPE_PRO_PRODUCT?.trim() || "prod_VTSee5NkgzYUpl",
   /** Stripe's no-code customer portal login link (Settings › Billing › Customer portal). */
@@ -97,7 +105,7 @@ async function upsertSubscription(q: Q, s: Obj, eventAt: Date) {
 
 /** A checkout from /upgrade: our branded session (metadata.app "reelbird") or the Pro Payment Link. */
 export function isProCheckout(session: Obj) {
-  if (session.payment_link) return session.payment_link === billing.proLinkId;
+  if (session.payment_link) return session.payment_link === billing.proLinkId || session.payment_link === legacyLinkId;
   return session.metadata?.app === "reelbird";
 }
 
