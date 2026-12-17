@@ -1,0 +1,111 @@
+---
+// ReelbirdRenderTests/DemoFixture, rendered twice with Thumbnailer at each time.
+// Same canvas and smoothing. Off = 1× cursor, no zoom, ring or overlay.
+// On = 2.5× cursor, ring, Auto at full intensity, keystrokes with typed text.
+import zoomOff from "../assets/shots/tasks-zoom-off.webp";
+import zoomOn from "../assets/shots/tasks-zoom-on.webp";
+import typeOff from "../assets/shots/tasks-type-off.webp";
+import typeOn from "../assets/shots/tasks-type-on.webp";
+import clickOff from "../assets/shots/tasks-click-off.webp";
+import clickOn from "../assets/shots/tasks-click-on.webp";
+
+const moments = [
+  {
+    id: "field", label: "Click", time: "0:05.12",
+    before: zoomOff, after: zoomOn,
+    full: "The task list with an empty name field near the top.",
+    detail: "Reelbird zooms in and draws a ring where the cursor clicks the Task name field.",
+  },
+  {
+    id: "typing", label: "Typing", time: "0:08.80",
+    before: typeOff, after: typeOn,
+    full: "The name appears in a small field above the task list.",
+    detail: "The field stays in focus and the keystroke overlay repeats “Record the launch demo” below it.",
+  },
+  {
+    id: "copy", label: "Share menu", time: "0:22.03",
+    before: clickOff, after: clickOn,
+    full: "The task app’s Share menu opens at the top right of the desktop.",
+    detail: "The zoom moves to the Share menu and a ring marks the click on Copy link in the task app.",
+  },
+];
+---
+<section class="wrap demo" aria-labelledby="preview">
+  <fieldset>
+    <legend class="sr-only">Choose a moment in the recording</legend>
+    <div class="intro">
+      <h2 id="preview">Reelbird’s auto-zoom</h2>
+      <p>Pick a moment to compare two views of the same Reelbird demo.</p>
+    </div>
+    {moments.map(({ id, label, time }, i) => (
+      <label>
+        <input type="radio" class="sr-only" name="moment" value={id} checked={i === 0}
+          data-umami-event="comparison-moment" data-umami-event-source="screen-studio-comparison" data-umami-event-moment={id} />
+        <span>{label} <small>{time}</small></span>
+      </label>
+    ))}
+    <div class="frames" aria-live="polite" aria-atomic="true">
+      {moments.map(({ id, before, after, full, detail }) => (
+        <div class="pair" data-moment={id}>
+          <figure>
+            <figcaption>Full screen</figcaption>
+            <div class="frame"><img src={before.src} width={before.width} height={before.height} alt={full} /></div>
+          </figure>
+          <figure>
+            <figcaption>{id === "typing" ? "Auto-zoom and optional typed text" : "Auto-zoom and click ring"}</figcaption>
+            <div class="frame"><img src={after.src} width={after.width} height={after.height} alt={detail} /></div>
+          </figure>
+        </div>
+      ))}
+    </div>
+  </fieldset>
+  <details>
+    <summary>How to get this result in Reelbird</summary>
+    <ol>
+      <li>For the typing example, turn on <a href="/guides/show-keystrokes-screen-recording-mac/">Record keystrokes</a> before recording. Use sample text and avoid passwords. Click zooms work without recording keys.</li>
+      <li>Press <kbd>⌥⇧R</kbd> to start. Click a field, type a task and stop recording.</li>
+      <li>In <a href="/features/auto-zoom/">Zoom</a>, choose Auto and slide all the way to Punchy. Under Cursor, set size to 2.5× and choose Ring.</li>
+      <li>For the text overlay, enable Show keystrokes and Include typed text. Plain typing is hidden from the overlay by default. Review the recording before sharing.</li>
+    </ol>
+  </details>
+</section>
+
+<style>
+  .demo { border-top: 1px solid var(--line); padding-block: clamp(1.5rem, 3vw, 2.5rem); }
+  h2 { font-size: var(--step-2); }
+  p { color: var(--text-muted); margin-top: 0.35rem; }
+  fieldset { min-width: 0; border: 0; padding: 0; display: grid; align-items: center; grid-template-columns: repeat(3, auto) 1fr; gap: 0.5rem; }
+  .intro { grid-column: 1 / -1; margin-bottom: 0.75rem; }
+  label { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  span { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.4rem 1.15rem; border: 1px solid var(--line-strong); border-radius: 2rem; font-weight: 600; }
+  small { font: 0.8125rem var(--font-mono); }
+  label:hover span { border-color: var(--text); }
+  input:checked + span { background: var(--text); color: var(--bg); }
+  input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .frames { grid-column: 1 / -1; margin-top: 0.75rem; }
+  .pair { display: none; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  fieldset:has([value="field"]:checked) [data-moment="field"],
+  fieldset:has([value="typing"]:checked) [data-moment="typing"],
+  fieldset:has([value="copy"]:checked) [data-moment="copy"] { display: grid; }
+  @supports not selector(:has(*)) {
+    label { display: none; }
+    .pair { display: grid; margin-bottom: 1.5rem; }
+  }
+  figcaption { font-weight: 600; margin-bottom: 0.5rem; }
+  details { margin-top: 1.5rem; }
+  summary { cursor: pointer; font-weight: 600; }
+  ol { margin-top: 0.75rem; padding-left: 1.25rem; max-width: 46rem; color: var(--text-muted); }
+  li + li { margin-top: 0.5rem; }
+  @media (min-width: 68rem) {
+    fieldset { grid-template-columns: 1fr repeat(3, auto); }
+    .intro { grid-column: 1; margin: 0 1rem 0 0; }
+    .frames { margin-top: 1.25rem; }
+  }
+  @media (max-width: 42rem) {
+    fieldset { grid-template-columns: repeat(3, 1fr); }
+    span { flex-direction: column; gap: 0; padding-inline: 0; font-size: 0.95rem; border-radius: var(--radius); }
+    small { font-size: 0.75rem; }
+    .pair { grid-template-columns: 1fr; gap: 1rem; max-width: 27rem; margin-inline: auto; }
+    figcaption { font-size: 0.9375rem; margin-bottom: 0.25rem; }
+  }
+</style>

@@ -9,7 +9,7 @@ import Faq from "../components/Faq.astro";
 import Icon from "../components/Icon.astro";
 import type { Faq as FaqItem } from "../data/faq";
 import { PRODUCTS, checkedOf, dateLabel, rivalById } from "../data/compare";
-import { GITHUB_URL, RELEASE_DATE } from "../config/site";
+import { GITHUB_URL, PREBUILT, RELEASE_DATE, REQUIREMENTS } from "../config/site";
 import { article, faqPage } from "../lib/jsonld";
 
 interface Props {
@@ -20,6 +20,8 @@ interface Props {
   /** One-sentence verdict under the table. */
   verdict: string;
   rival: string;
+  /** Opt in to a direct release download with source attribution. */
+  downloadSource?: string;
   rows: [string, string, string][];
   better: string[];
   ours: string[];
@@ -38,6 +40,14 @@ interface Props {
   factsNote?: string;
 }
 const { seoTitle, description, path, og, title, answer, verdict, rival, rows, better, ours, faq, others, datePublished = RELEASE_DATE, dateModified, clip = true, factsHeading, factsNote } = Astro.props;
+const hasPreview = Astro.slots.has("preview");
+const downloadSource = PREBUILT.enabled ? Astro.props.downloadSource : undefined;
+const downloadAttrs = downloadSource ? {
+  href: PREBUILT.url,
+  "data-umami-event": "download-zip",
+  "data-umami-event-source": downloadSource,
+} : { href: "/download/" };
+const downloadLabel = downloadSource ? "Download for Mac (.zip)" : "Get Reelbird free";
 const r = rivalById(rival);
 const checked = checkedOf(r);
 const updated = dateModified && dateModified > checked.iso ? dateModified : checked.iso;
@@ -48,23 +58,36 @@ const schema = [
 ];
 ---
 <Base title={seoTitle} description={description} og={og} crumbs={crumbs} type="article" schema={schema}>
-  <PageHead title={title} crumbs={crumbs}>
+  <PageHead title={title} crumbs={crumbs} class={hasPreview ? "with-preview" : undefined}>
     <p class="answer">{answer}</p>
     <p class="stamp">Updated <time datetime={updated}>{dateLabel(updated)}</time>. {r.name} facts checked {checked.label} on {r.sources.map((s, i) => <>{i > 0 && " and "}<a href={s.href}>{s.label}</a></>)}.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="/download/"><Icon name="download" />Get Reelbird free</a>
-      <span class="caveat">Download for Apple silicon, or build from source. macOS 15 or later. Mac only.</span>
+      <a class="btn btn-primary" {...downloadAttrs}><Icon name="download" />{downloadLabel}</a>
+      {downloadSource ? (
+        <span class="caveat">Apple silicon · {REQUIREMENTS.runs}<br /><a href="/download/">Install instructions and source</a></span>
+      ) : (
+        <span class="caveat">Download for Apple silicon, or build from source. macOS 15 or later. Mac only.</span>
+      )}
+      {hasPreview && <a href="#facts">Compare features and pricing</a>}
     </div>
   </PageHead>
+
+  <slot name="preview" />
 
   <section class="wrap block" aria-labelledby="facts">
     <h2 id="facts">{factsHeading ?? `Reelbird vs ${r.name}, side by side`}</h2>
     <div class="table-wrap">
-      <table class="facts">
+      <table class:list={["facts", { paired: hasPreview }]}>
         <caption>Prices and features checked {checked.label}. Sources: {r.sources.map((s, i) => <>{i > 0 && ", "}<a href={s.href}>{s.label}</a></>)}.{factsNote && ` ${factsNote}`}</caption>
         <thead><tr><th scope="col"><span class="sr-only">Fact</span></th><th scope="col">Reelbird</th><th scope="col">{r.name}</th></tr></thead>
         <tbody>
-          {rows.map(([k, a, b]) => <tr><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>)}
+          {rows.map(([k, a, b]) => (
+            <tr>
+              <th scope="row">{k}</th>
+              <td>{hasPreview && <span class="product" aria-hidden="true">Reelbird</span>}{a}</td>
+              <td>{hasPreview && <span class="product" aria-hidden="true">{r.name}</span>}{b}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -118,13 +141,16 @@ const schema = [
     <h2>Try it on your own screen.</h2>
     <p class="muted">Download it or build it, then record. If it isn't for you, delete the app; nothing else was installed.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="/download/"><Icon name="download" />Get Reelbird free</a>
+      <a class="btn btn-primary" {...downloadAttrs}><Icon name="download" />{downloadLabel}</a>
       <a class="btn btn-ghost" href={GITHUB_URL}><Icon name="github" />Source on GitHub</a>
     </div>
   </section>
 </Base>
 
 <style>
+  :global(.page-head.with-preview) { padding-block: clamp(1.5rem, 3vw, 2.5rem); }
+  :global(.with-preview) .cta { margin-top: 1.25rem; }
+  .product { display: none; }
   .answer { margin-top: 1.25rem; max-width: 44rem; font-size: var(--step-1); line-height: 1.5; color: var(--text-muted); }
   .stamp { margin-top: 0.9rem; font-size: var(--step--1); color: var(--text-muted); }
   .stamp a { color: inherit; }
@@ -161,4 +187,13 @@ const schema = [
   :global(.alt-extra ul, .alt-extra ol) { margin-top: 1rem; padding-left: 1.1rem; display: grid; gap: 0.6rem; color: var(--text-muted); }
   :global(.alt-extra strong) { color: var(--text); font-weight: 600; }
   @media (max-width: 48rem) { .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) {
+    :global(.with-preview) .answer { font-size: var(--step-0); margin-top: 1rem; }
+    .facts.paired { min-width: 0; }
+    .paired thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .paired tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+    .paired th[scope="row"] { grid-column: 1 / -1; width: auto; padding: 0.85rem 0 0; border: 0; font-size: 1.125rem; }
+    .paired tbody td { width: auto; padding: 0.35rem 0 1rem; font-size: 0.9375rem; overflow-wrap: anywhere; }
+    .paired .product { display: block; font-weight: 600; color: var(--text); font-size: var(--step--1); }
+  }
 </style>
