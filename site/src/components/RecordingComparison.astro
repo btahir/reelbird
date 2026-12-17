@@ -2,6 +2,7 @@
 // ReelbirdRenderTests/DemoFixture, rendered twice with Thumbnailer at each time.
 // Same canvas and smoothing. Off = 1× cursor, no zoom, ring or overlay.
 // On = 2.5× cursor, ring, Auto at full intensity, keystrokes with typed text.
+import FirstRecording from "./FirstRecording.astro";
 import zoomOff from "../assets/shots/tasks-zoom-off.webp";
 import zoomOn from "../assets/shots/tasks-zoom-on.webp";
 import typeOff from "../assets/shots/tasks-type-off.webp";
@@ -23,7 +24,7 @@ const moments = [
     detail: "The field stays in focus and the keystroke overlay repeats “Record the launch demo” below it.",
   },
   {
-    id: "copy", label: "Share menu", time: "0:22.03",
+    id: "copy", label: "Share", time: "0:22.03",
     before: clickOff, after: clickOn,
     full: "The task app’s Share menu opens at the top right of the desktop.",
     detail: "The zoom moves to the Share menu and a ring marks the click on Copy link in the task app.",
@@ -32,19 +33,28 @@ const moments = [
 ---
 <section class="wrap demo" aria-labelledby="preview">
   <fieldset>
-    <legend class="sr-only">Choose a moment in the recording</legend>
+    <legend class="sr-only">Watch the comparison or choose a still frame</legend>
     <div class="intro">
       <h2 id="preview">Reelbird’s auto-zoom</h2>
-      <p>Pick a moment to compare two views of the same Reelbird demo.</p>
+      <p>Follow the same cursor from Inbox to New Task with auto-zoom off and on. Pick a still from the full demo to inspect a click, typing or the Share menu.</p>
     </div>
-    {moments.map(({ id, label, time }, i) => (
+    <label>
+      <input type="radio" class="sr-only" name="moment" value="video" checked />
+      <span>Video <small>0:06</small></span>
+    </label>
+    {moments.map(({ id, label, time }) => (
       <label>
-        <input type="radio" class="sr-only" name="moment" value={id} checked={i === 0}
+        <input type="radio" class="sr-only" name="moment" value={id}
           data-umami-event="comparison-moment" data-umami-event-source="screen-studio-comparison" data-umami-event-moment={id} />
         <span>{label} <small>{time}</small></span>
       </label>
     ))}
     <div class="frames" aria-live="polite" aria-atomic="true">
+      <div class="movie frame" data-moment="video">
+        <video controls playsinline muted preload="none" aria-label="Auto-zoom off and on. The cursor clicks Inbox, New Task and the task name field."
+          poster="/media/tasks-wide.webp" src="/media/tasks-wide.mp4">
+        </video>
+      </div>
       {moments.map(({ id, before, after, full, detail }) => (
         <div class="pair" data-moment={id}>
           <figure>
@@ -68,13 +78,36 @@ const moments = [
       <li>For the text overlay, enable Show keystrokes and Include typed text. Plain typing is hidden from the overlay by default. Review the recording before sharing.</li>
     </ol>
   </details>
+  <FirstRecording />
 </section>
+
+<script>
+  const player = document.querySelector<HTMLVideoElement>(".movie video")!;
+  // Pick one layout on load so rotating the phone never resets playback.
+  if (matchMedia("(max-width: 42rem)").matches) {
+    player.src = "/media/tasks-stacked.mp4";
+    player.poster = "/media/tasks-stacked.webp";
+    player.classList.add("stacked");
+  }
+  player.closest("fieldset")!.addEventListener("change", () => player.pause());
+
+  // Pauses, seeks and replays don't count as additional viewers.
+  function track(name: string) {
+    type Tracker = { track: (name: string, props: { source: string }) => void };
+    const analytics = window as Window & { umami?: Tracker; tiffin?: Tracker };
+    const props = { source: "screen-studio-comparison" };
+    analytics.umami?.track(name, props);
+    analytics.tiffin?.track(name, props);
+  }
+  player.addEventListener("playing", () => track("comparison-play"), { once: true });
+  player.addEventListener("ended", () => track("comparison-end"), { once: true });
+</script>
 
 <style>
   .demo { border-top: 1px solid var(--line); padding-block: clamp(1.5rem, 3vw, 2.5rem); }
   h2 { font-size: var(--step-2); }
   p { color: var(--text-muted); margin-top: 0.35rem; }
-  fieldset { min-width: 0; border: 0; padding: 0; display: grid; align-items: center; grid-template-columns: repeat(3, auto) 1fr; gap: 0.5rem; }
+  fieldset { min-width: 0; border: 0; padding: 0; display: grid; align-items: center; grid-template-columns: repeat(4, auto) 1fr; gap: 0.5rem; }
   .intro { grid-column: 1 / -1; margin-bottom: 0.75rem; }
   label { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   span { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.4rem 1.15rem; border: 1px solid var(--line-strong); border-radius: 2rem; font-weight: 600; }
@@ -83,12 +116,17 @@ const moments = [
   input:checked + span { background: var(--text); color: var(--bg); }
   input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
   .frames { grid-column: 1 / -1; margin-top: 0.75rem; }
+  .movie { display: none; }
+  video { display: block; aspect-ratio: 1920 / 672; }
+  video.stacked { aspect-ratio: 960 / 1344; max-height: 76svh; }
+  fieldset:has([value="video"]:checked) .movie { display: block; }
   .pair { display: none; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   fieldset:has([value="field"]:checked) [data-moment="field"],
   fieldset:has([value="typing"]:checked) [data-moment="typing"],
   fieldset:has([value="copy"]:checked) [data-moment="copy"] { display: grid; }
   @supports not selector(:has(*)) {
     label { display: none; }
+    .movie { display: block; margin-bottom: 1rem; }
     .pair { display: grid; margin-bottom: 1.5rem; }
   }
   figcaption { font-weight: 600; margin-bottom: 0.5rem; }
@@ -96,14 +134,15 @@ const moments = [
   summary { cursor: pointer; font-weight: 600; }
   ol { margin-top: 0.75rem; padding-left: 1.25rem; max-width: 46rem; color: var(--text-muted); }
   li + li { margin-top: 0.5rem; }
-  @media (min-width: 68rem) {
-    fieldset { grid-template-columns: 1fr repeat(3, auto); }
+  @media (min-width: 74rem) {
+    fieldset { grid-template-columns: 1fr repeat(4, auto); }
     .intro { grid-column: 1; margin: 0 1rem 0 0; }
     .frames { margin-top: 1.25rem; }
   }
   @media (max-width: 42rem) {
-    fieldset { grid-template-columns: repeat(3, 1fr); }
-    span { flex-direction: column; gap: 0; padding-inline: 0; font-size: 0.95rem; border-radius: var(--radius); }
+    fieldset { grid-template-columns: repeat(4, 1fr); }
+    .movie { max-width: 27rem; margin-inline: auto; }
+    span { flex-direction: column; gap: 0; padding-inline: 0; font-size: clamp(0.75rem, 3.5vw, 0.95rem); border-radius: var(--radius); }
     small { font-size: 0.75rem; }
     .pair { grid-template-columns: 1fr; gap: 1rem; max-width: 27rem; margin-inline: auto; }
     figcaption { font-size: 0.9375rem; margin-bottom: 0.25rem; }

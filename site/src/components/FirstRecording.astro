@@ -1,0 +1,58 @@
+---
+import { PRO } from "../config/site";
+---
+<details id="first-recording">
+  <summary>Make your first recording and share a link</summary>
+  <p hidden>You can mark each step here. We count these clicks. Your recording and link stay out of analytics.</p>
+  <ol>
+    <li>Unzip Reelbird, move it to Applications and open it. Allow Screen Recording, then quit and reopen the app. <a href="/download/#permissions">Check permissions</a></li>
+    <li>
+      Press <kbd>⌥⇧R</kbd>, choose Window and pick a window with sample data. Leave Share while recording off. Start recording, click two places, then press <kbd>⌥⇧R</kbd> again to stop. Play it back to check the zoom.
+      <button type="button" class="btn btn-ghost btn-sm" hidden data-umami-event="first-recording-reported"
+        data-umami-event-source="screen-studio-comparison">I made my first recording</button>
+    </li>
+    <li>
+      To share, connect <a href="/docs/sharing/" data-umami-event="sharing-setup" data-umami-event-source="screen-studio-comparison">your own storage</a>
+      or use <a href="/pricing/" data-umami-event="pro-feature" data-umami-event-source="screen-studio-comparison">Pro hosting</a> ({PRO.price} a month).
+      Review the video, choose <strong>File → Share Link…</strong> and open the copied link in a browser. Anyone with the link can watch.
+      <button type="button" class="btn btn-ghost btn-sm" hidden data-umami-event="share-link-reported"
+        data-umami-event-source="screen-studio-comparison">I shared a link</button>
+    </li>
+  </ol>
+</details>
+
+<script>
+  const guide = document.querySelector<HTMLDetailsElement>("#first-recording")!;
+  const [recorded, shared] = guide.querySelectorAll("button");
+  // Keep progress on this page only. A ZIP click never completes a step.
+  document.querySelectorAll('[data-umami-event="download-zip"][data-umami-event-source="screen-studio-comparison"]').forEach(link => {
+    link.addEventListener("click", () => {
+      guide.open = true;
+      guide.querySelector("p")!.hidden = false;
+      recorded.hidden = false;
+      guide.querySelector("summary")!.focus({ preventScroll: true });
+      guide.scrollIntoView({ block: "center" });
+    });
+  });
+  recorded.addEventListener("click", () => {
+    recorded.disabled = true;
+    recorded.textContent = "✓ First recording made";
+    shared.hidden = false;
+  });
+  shared.addEventListener("click", () => {
+    shared.disabled = true;
+    shared.textContent = "✓ Link shared";
+  });
+</script>
+
+<style>
+  details { margin-top: 1rem; }
+  summary { font-weight: 600; cursor: pointer; }
+  ol { padding-left: 1.25rem; max-width: 46rem; }
+  li, p, button { margin-top: 0.75rem; }
+  li, p { color: var(--text-muted); }
+  button:not([hidden]) { display: flex; }
+  [hidden] { display: none; }
+  button:disabled { cursor: default; border-color: transparent; }
+  p { font-size: var(--step--1); }
+</style>
