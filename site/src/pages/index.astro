@@ -8,7 +8,7 @@ import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import VsBand from "../components/VsBand.astro";
 import Icon from "../components/Icon.astro";
-import { GITHUB_URL, SITE_DESCRIPTION, APP_VERSION, RELEASE_DATE, PRO } from "../config/site";
+import { GITHUB_URL, APP_VERSION, RELEASE_DATE, PRO } from "../config/site";
 import { dateLabel } from "../data/compare";
 import { HOME_FAQ } from "../data/faq";
 import { softwareApplication, softwareSourceCode, videoObject } from "../lib/jsonld";
@@ -26,12 +26,12 @@ import statsL from "../assets/shots/pro-stats-light.webp";
 import statsD from "../assets/shots/pro-stats-dark.webp";
 
 const audio = [
-  { k: "Auto level", v: "Your voice is measured and set to −16 LUFS, so a quiet take comes out at a normal level." },
-  { k: "Voice enhance", v: "Apple's sound isolation takes out room noise and hum where your Mac has it, then a gentle compressor, de-esser and presence lift." },
-  { k: "Ducking", v: "System audio dips about 12 dB while you speak and comes back when you stop." },
+  { k: "Auto level", v: "A quiet take comes out at a normal volume." },
+  { k: "Voice enhance", v: "Room noise and hum are taken out on Macs that support it, and your voice is evened out." },
+  { k: "Ducking", v: "System audio drops while you speak and comes back when you stop." },
   { k: "Captions", v: "Made on your Mac by Apple's speech recognition in the language you pick. Six looks, from Classic to word-by-word Highlight and Marker." },
   { k: "Clean Up", v: "One button shortens long pauses, cuts ums and dead time, and speeds up typing and waiting. Review or undo any change." },
-  { k: "Safe peaks", v: "A limiter on every track and on the mix, with a −1.5 dBFS ceiling, so nothing clips." },
+  { k: "Safe peaks", v: "Loud moments don't clip." },
 ];
 
 const details = [
@@ -66,7 +66,7 @@ const facts: [string, string, string?][] = [
     <div class="wrap hero-copy">
       <p class="eyebrow">Free and open source · macOS 15 and later</p>
       <h1>Record. Get a link.<br /> Polish it later.</h1>
-      <p class="lede hero-lede">{SITE_DESCRIPTION}</p>
+      <p class="lede hero-lede">Reelbird is a free, open-source screen recorder for Mac. Your share link is ready the moment you stop. Add zooms, a smooth cursor and captions later, and the link stays the same.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/download/"><Icon name="download" />Get Reelbird free</a>
         <a class="btn btn-ghost" href={GITHUB_URL}><Icon name="github" />Source on GitHub</a>
@@ -127,12 +127,12 @@ const facts: [string, string, string?][] = [
       <header class="head" data-reveal>
         <p class="eyebrow">Auto-zoom and a smooth cursor</p>
         <h2 id="zoom-title">Zooms that follow your clicks.</h2>
-        <p class="lede">Reelbird logs every click, keystroke, scroll and pointer move beside the video, then plans zooms from them. One slider sets how far they go. Add, move or delete any zoom on the timeline.</p>
+        <p class="lede">Reelbird zooms to where you click and type. One slider sets how far. Add, move or delete any zoom afterward.</p>
       </header>
       <div data-reveal><BeforeAfter /></div>
       <ul class="trio" data-reveal>
         <li><h3>A cursor that glides</h3><p>The cursor is redrawn from the log, so it moves smoothly instead of jittering. Resize it or hide it after recording.</p></li>
-        <li><h3>Preview is the export</h3><p>Preview and export use the same Metal renderer, so the file looks exactly like what you watched.</p></li>
+        <li><h3>Preview is the export</h3><p>The file you export looks exactly like what you watched.</p></li>
         <li><h3>Framed for you</h3><p>Background, padding, rounded corners, shadow, and a camera bubble you can move after the fact.</p></li>
       </ul>
       <p class="more" data-reveal><a class="link-arrow" href="/features/auto-zoom/">How auto-zoom works</a></p>
@@ -144,7 +144,7 @@ const facts: [string, string, string?][] = [
       <header class="head" data-reveal>
         <p class="eyebrow">Audio and captions</p>
         <h2 id="audio-title">Clear sound without a studio.</h2>
-        <p class="lede">Reelbird treats audio as half the video. It all runs on your Mac, and your original tracks are never changed.</p>
+        <p class="lede">It all runs on your Mac, and your original tracks are never changed.</p>
       </header>
       <div class="audio-grid">
         <Shot src={audioL} dark={audioD} alt="The editor's Audio inspector: Enhance voice with a strength setting, Auto level, a microphone boost and Lower system audio while speaking." sizes="(min-width: 60rem) 640px, 100vw" widths={[640, 960, 1280, 1920, 2960]} class="audio-shot" />
@@ -222,7 +222,7 @@ const facts: [string, string, string?][] = [
     <div class="wrap">
       <header class="head" data-reveal>
         <p class="eyebrow">The details</p>
-        <h2 id="details-title">Built so a take survives.</h2>
+        <h2 id="details-title">You won't lose the take.</h2>
       </header>
       <ul class="grid6" data-reveal>
         {details.map((d) => (<li><h3>{d.t}</h3><p>{d.d}</p></li>))}
@@ -267,7 +267,7 @@ const facts: [string, string, string?][] = [
     <div class="wrap split">
       <header class="head" data-reveal>
         <p class="eyebrow">FAQ</p>
-        <h2 id="faq-title">Straight answers.</h2>
+        <h2 id="faq-title">Questions</h2>
         <p class="more"><a class="link-arrow" href="/faq/">All questions</a></p>
       </header>
       <div data-reveal><Faq items={HOME_FAQ} /></div>
