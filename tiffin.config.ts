@@ -34,6 +34,7 @@ export default {
     stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"], app: "cloud", path: "/stripe/event" },
   },
   services: {
+    email: { from: "hello@reelbird.app" },
     analytics: {
       // Marketing attribution: campaign tags and, with Stripe connected (Analytics › Revenue), which
       // source each payment came from. The first-visit cookie remembers the first source for 90 days

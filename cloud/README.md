@@ -16,7 +16,7 @@ Reelbird Pro: hosted share links and view analytics, $10/month. Optional: sharin
 - **Sign-in:** the app and CLI use a device code. The person approves it in the browser and the app receives a token (only its SHA-256 is stored).
   - The browser signs in with an emailed link that works once, for 15 minutes. Opening the link shows a button, and only the button signs in, so mail scanners can't use it up.
   - There's a limit of 5 links per address per 15 minutes, and 10 sign-in emails per IP per hour.
-  - Mail goes through the Tiffin box's relay (SendGrid) using the `SMTP_URL` and `EMAIL_FROM` that Tiffin provides, sent as `reelbird@shiptiffin.com`.
+  - Mail goes through the Tiffin box's relay (SendGrid) using the `SMTP_URL` and `EMAIL_FROM` that Tiffin provides, sent as `hello@reelbird.app`.
   - In development, `/login` signs you in at once. `DEV_INSTANT_LOGIN=0` together with `MAIL_CAPTURE=1` tests the email path, and the test suite does this.
 
 ## Run locally
@@ -74,7 +74,7 @@ bun test        # end to end against the dev bucket and reelbird_cloud_test
 - **Launch switches.** `CloudSettings.launched` (`Sources/ReelbirdShare/Cloud.swift`) shows Reelbird Cloud in the app and CLI; it is on since the server went live at `https://watch.reelbird.app`. `PRO.launched` (`site/src/config/site.ts`) adds the Pro section to /support.
 
 - **R2 key.** Replace the dev key with an R2 token limited to the hosted bucket (Object Read & Write). The temporary keys can never exceed their parent key's access.
-- **Email** is done: links are sent from `reelbird@shiptiffin.com` through the box's SendGrid relay, with no key of our own. A `hello@reelbird.app` sender later is one `tiffin email sending-domain set reelbird --domain reelbird.app` plus the DNS records it lists.
+- **Email** is done: links are sent from `hello@reelbird.app` through the box's SendGrid relay, with no key of our own. SendGrid verified the domain on Dec 22, 2026; its four DNS records (`s1._domainkey`, `s2._domainkey`, `em5816`, `_dmarc`) are at Namecheap and must stay.
 - **Stripe** is set up in live mode:
   - Events come through the account's one webhook endpoint, the Tiffin box's hooks inbox (`hooks.stripe` in `tiffin.config.ts`), which delivers Reelbird's to `/stripe/event`. Reelbird's own endpoint was deleted on Nov 30, 2026.
   - A customer portal configuration "Reelbird Pro" (`bpc_1USXBVBbj7zje3qWnSI9LyWF`) allows cancel at period end, card updates and invoices. Its login link is the default `STRIPE_PORTAL_LINK`.

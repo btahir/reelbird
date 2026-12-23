@@ -1,5 +1,5 @@
 // Outgoing mail. On Tiffin every app gets SMTP_URL (the box's relay, SendGrid for us) and
-// EMAIL_FROM (reelbird@shiptiffin.com); the box only lets the project send as its own sender.
+// EMAIL_FROM (hello@reelbird.app); the box only lets the project send as its own sender.
 // MAIL_CAPTURE=1 keeps messages in memory instead (tests).
 import nodemailer from "nodemailer";
 
@@ -9,7 +9,7 @@ export const captured: Mail[] = [];
 
 const smtpURL = process.env.SMTP_URL?.trim();
 const capture = process.env.MAIL_CAPTURE === "1";
-const from = process.env.EMAIL_FROM?.trim() || "reelbird@shiptiffin.com";
+const from = process.env.EMAIL_FROM?.trim() || "hello@reelbird.app";
 const transport = !capture && smtpURL ? nodemailer.createTransport(smtpURL) : null;
 
 export const canSendMail = capture || transport !== null;
