@@ -272,3 +272,28 @@ th { font-weight: 600; color: var(--text-muted); font-size: var(--step--1); }
 
 /* Shiki's light comment grey is 4.4:1 on our code background; nudge it to AA. */
 pre.astro-code span[style*="--shiki-light:#66707B"] { --shiki-light: #575f69 !important; }
+
+/* Touch screens: "Send to my Mac" leads, the download stays second. */
+@media (hover: none) and (pointer: coarse) {
+  .btn.dl-here { background: transparent; border-color: var(--line-strong); color: var(--text); }
+}
+.send-row:not(:has(*)) { display: none; }
+@media (hover: none) and (pointer: coarse) { .page-head .send-row { margin-top: 1.25rem; } }
+
+/* Phones: nothing wider than the screen, and targets a thumb can hit. */
+@media (max-width: 52rem) {
+  .split > *, .prebuilt > * { min-width: 0; }
+  dd { min-width: 0; overflow-wrap: anywhere; }
+  .crumbs ol { align-items: center; }
+  dd a, td a:only-child { display: inline-block; padding-block: 0.5rem; }
+  .prebuilt > * { max-width: 100%; }
+  .btn, .btn-sm { --h: 2.75rem; }
+  .link-arrow, .crumbs a { min-height: 44px; display: inline-flex; align-items: center; }
+  footer li a { display: inline-block; padding-block: 0.6rem; }
+}
+@media (max-width: 40rem) {
+  .lede-more { display: none; }
+  .page-head { padding-block: 1.25rem 1.5rem; }
+  .page-head .lede { margin-top: 0.75rem; font-size: 1.05rem; }
+}
+@media (max-width: 22.5rem) { .btn { white-space: normal; text-align: center; } }

@@ -1,4 +1,5 @@
 ---
+import SendToMac from "../components/SendToMac.astro";
 import Base from "../layouts/Base.astro";
 import HeroVideo from "../components/HeroVideo.astro";
 import Shot from "../components/Shot.astro";
@@ -66,9 +67,10 @@ const facts: [string, string, string?][] = [
     <div class="wrap hero-copy">
       <p class="eyebrow">Free and open source · macOS 15 and later</p>
       <h1>Record. Get a link.<br /> Polish it later.</h1>
-      <p class="lede hero-lede">Reelbird is a free, open-source screen recorder for Mac. Your share link is ready the moment you stop. Add zooms, a smooth cursor and captions later, and the link stays the same.</p>
+      <p class="lede hero-lede">Reelbird is a free, open-source screen recorder for Mac. Your share link is ready the moment you stop. <span class="lede-more">Add zooms, a smooth cursor and captions later, and the link stays the same.</span></p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="/download/"><Icon name="download" />Get Reelbird free</a>
+        <SendToMac />
+        <a class="btn btn-primary dl-here" href="/download/"><Icon name="download" />Get Reelbird free</a>
         <a class="btn btn-ghost" href={GITHUB_URL}><Icon name="github" />Source on GitHub</a>
       </div>
       <p class="hero-note">Free download for Apple silicon Macs on macOS 15+, or build from source. No account.</p>

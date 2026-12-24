@@ -35,10 +35,11 @@ const lines = code.trim().split("\n");
   pre { flex: 1; min-width: 0; margin: 0 !important; background: transparent; white-space: pre; }
   .p { color: var(--text-muted); user-select: none; }
   .c { color: var(--text-muted); }
+  @media (max-width: 52rem) { button.copy { height: 2.75rem; margin-block: 0.25rem; } }
   .copy {
     flex: none; margin: 0.55rem 0.55rem 0.55rem 0;
     display: inline-flex; align-items: center; gap: 0.35rem;
-    height: 2rem; padding: 0 0.65rem; border-radius: 8px;
+    height: 2rem; min-width: 2.75rem; padding: 0 0.65rem; border-radius: 8px;
     border: 1px solid var(--line-strong); background: var(--bg-raised); color: var(--text-muted);
     font-size: 0.8125rem; font-weight: 600;
     transition: color 150ms, border-color 150ms;

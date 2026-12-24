@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import PageHead from "../components/PageHead.astro";
 import Code from "../components/Code.astro";
 import Icon from "../components/Icon.astro";
+import SendToMac from "../components/SendToMac.astro";
 import { GITHUB_URL, PREBUILT, APP_VERSION, REQUIREMENTS, PRO } from "../config/site";
 
 const permissions = [
@@ -23,7 +24,9 @@ const permissions = [
     title="Get Reelbird"
     lede="Reelbird is free and open source. Download the app, signed and notarised by Apple, or build it from the source code in a few minutes with no Xcode."
     crumbs={[{ name: "Download", path: "/download/" }]}
-  />
+  >
+    <div class="send-row"><SendToMac /></div>
+  </PageHead>
 
   <div class="wrap layout">
     <div class="main">
@@ -31,7 +34,7 @@ const permissions = [
         <section class="prebuilt" aria-labelledby="prebuilt-title">
           <h2 id="prebuilt-title">Download the app</h2>
           <p class="muted">{PREBUILT.note}</p>
-          <a class="btn btn-primary" href={PREBUILT.url} data-download data-umami-event="download-zip"><Icon name="download" />{PREBUILT.label}</a>
+          <a class="btn btn-primary dl-here" href={PREBUILT.url} data-download data-umami-event="download-zip"><Icon name="download" />{PREBUILT.label}</a>
           <ol class="prebuilt-steps">
             <li>Unzip it and drag <strong>Reelbird</strong> to your Applications folder.</li>
             <li>Open it. Reelbird lives in the menu bar; look for the robin.</li>

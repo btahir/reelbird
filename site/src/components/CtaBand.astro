@@ -1,4 +1,5 @@
 ---
+import SendToMac from "./SendToMac.astro";
 import Illustration from "./Illustration.astro";
 import perch from "../assets/illustrations/perch.webp";
 import perchDark from "../assets/illustrations/perch-dark.webp";
@@ -17,7 +18,8 @@ const {
     <h2 id="cta-title">{title}</h2>
     <p class="lede">{text}</p>
     <div class="buttons">
-      <a class="btn btn-primary" href="/download/"><Icon name="download" />Get Reelbird free</a>
+      <SendToMac />
+      <a class="btn btn-primary dl-here" href="/download/"><Icon name="download" />Get Reelbird free</a>
       <a class="btn btn-ghost" href={GITHUB_URL}><Icon name="github" />Source on GitHub</a>
     </div>
   </div>

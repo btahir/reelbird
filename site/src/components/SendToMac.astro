@@ -1,0 +1,28 @@
+---
+// Reelbird runs on a Mac: on a phone or tablet the main action sends the download page there.
+import Icon from "./Icon.astro";
+---
+<button type="button" class="btn btn-primary send-mac" data-send-mac><Icon name="download" />Send to my Mac</button>
+<p class="send-status small" role="status" data-send-status></p>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-send-mac]")) {
+    button.addEventListener("click", async () => {
+      const url = new URL("/download/", location.origin).href;
+      const status = button.nextElementSibling as HTMLElement;
+      status.textContent = "";
+      if (navigator.share) {
+        try { await navigator.share({ title: "Reelbird", url }); return; }
+        catch (error) { if ((error as Error).name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(url); status.textContent = "Link copied"; }
+      catch { status.textContent = url; }
+    });
+  }
+</script>
+<style>
+  .send-mac, .send-status { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    .send-mac { display: inline-flex; }
+    .send-status:not(:empty) { display: block; width: 100%; margin: 0.5rem 0 0; color: var(--text-muted); overflow-wrap: anywhere; }
+  }
+</style>
