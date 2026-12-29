@@ -8,7 +8,7 @@ import { credentials, deleteShare, limits, listShares, measureRecent, purgeDelet
 import { serveShare } from "./gateway";
 import { ingest, VIEWER_SCRIPT } from "./events";
 import { shareStats } from "./stats";
-import { billing, createCheckoutURL, linkOnSignIn, portalURL, stripeEvent, subscriptionState, upgradeURL } from "./billing";
+import { portalURL, upgradeURL } from "./billing";
 import * as pages from "./pages";
 import { asset, serveAsset } from "./assets";
 import { canSendMail, sendMail } from "./mail";
@@ -28,7 +28,7 @@ app.use("*", async (c, next) => {
   if (!c.req.path.startsWith("/r/")) c.header("x-frame-options", "DENY");
 });
 
-// No request needs more than this: uploads go straight to R2, and Stripe events are a few KB.
+// No request needs more than this: uploads go straight to R2, and nothing else is more than a few KB.
 app.use("*", bodyLimit({ maxSize: 256 * 1024, onError: (c) => c.text("Too large", 413) }));
 
 app.get("/healthz", (c) => c.text("ok"));
@@ -94,7 +94,6 @@ app.post("/login", async (c) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return c.html(pages.loginPage(next, "Enter a valid email address."), 400);
   if (config.instantLogin) {
     const user = await auth.userByEmail(email);
-    await linkOnSignIn(user);
     await auth.startWebSession(c, user.id);
     return c.redirect(next);
   }
@@ -119,7 +118,6 @@ app.post("/login/verify", async (c) => {
   if (!auth.sameOrigin(c)) return c.text("Bad origin", 403);
   const r = await auth.useLoginLink(String((await c.req.parseBody()).token ?? ""));
   if (!r) return c.html(pages.linkExpiredPage(), 410);
-  await linkOnSignIn(r.user);
   await auth.startWebSession(c, r.user.id);
   return c.redirect(safeNext(r.next));
 });
@@ -155,8 +153,9 @@ app.post("/device", async (c) => {
 app.get("/account", async (c) => {
   const user = await auth.webUser(c);
   if (!user) return c.redirect("/login?next=/account");
-  const billingState = { ...(await subscriptionState(user.id)), portal: portalURL(user) !== null, welcome: c.req.query("welcome") === "pro", deleted: c.req.query("deleted") === "1" };
-  return c.html(pages.accountPage(user, await usage(user.id), limits(user.plan), await listShares(user.id), billingState, await auth.appSessions(user.id)));
+  // The payment page comes back with ?session_id=.
+  const notes = { welcome: !!c.req.query("session_id"), deleted: c.req.query("deleted") === "1" };
+  return c.html(pages.accountPage(user, await usage(user.id), limits(user.plan), await listShares(user.id), notes, await auth.appSessions(user.id)));
 });
 
 /** Signs a Mac (or a script's token) out of this account. */
@@ -168,23 +167,19 @@ app.post("/account/macs/:id/revoke", async (c) => {
   return c.redirect("/account#macs");
 });
 
-// MARK: Billing (branded Stripe Checkout, Payment Link fallback, hooks inbox, no-code customer portal)
-
-// The Tiffin box's hooks inbox: the same events, signed by the box (TIFFIN_QUEUE_SIGNING_SECRET).
-app.post("/stripe/event", stripeEvent);
+// MARK: Billing (ShipTiffin's Cash Register)
 
 app.get("/upgrade", async (c) => {
   const user = await auth.webUser(c);
   if (!user) return c.redirect("/login?next=/upgrade");
   if (user.plan === "pro") return c.redirect("/account");
-  return c.redirect((await createCheckoutURL(user)) ?? upgradeURL(user));
+  return c.redirect(await upgradeURL(c.req.raw, user));
 });
 
 app.get("/billing", async (c) => {
   const user = await auth.webUser(c);
   if (!user) return c.redirect("/login?next=/billing");
-  const url = portalURL(user);
-  return url ? c.redirect(url) : c.redirect("/account");
+  return c.redirect(user.grant ? await portalURL(c.req.raw, user) : "/account");
 });
 
 app.get("/account/s/:id", async (c) => {
@@ -215,7 +210,7 @@ async function setPlan(userId: string, plan: unknown) {
 }
 
 if (config.dev) {
-  // Stand-in for billing while there is no payment provider.
+  // Nobody can pay on a development server: switch plans by hand.
   app.post("/dev/plan", async (c) => {
     if (!auth.sameOrigin(c)) return c.text("Bad origin", 403);
     const user = await auth.webUser(c);
@@ -317,5 +312,5 @@ if (import.meta.main) {
   setInterval(() => measureRecent().catch((e) => console.error("measure:", e)), 5 * 60_000);
   setInterval(() => purgeDeleted().then(auth.cleanUp).catch((e) => console.error("purge:", e)), 5 * 60_000);
   const server = Bun.serve({ port: config.port, fetch: (req, srv) => app.fetch(req, { server: srv }) });
-  console.log(`Reelbird Cloud on ${config.publicURL} (port ${server.port}${config.dev ? ", DEV" : ""}${billing.tiffinSigningSecret ? "" : ", billing off: no TIFFIN_QUEUE_SIGNING_SECRET"})`);
+  console.log(`Reelbird Cloud on ${config.publicURL} (port ${server.port}${config.dev ? ", DEV" : ""})`);
 }

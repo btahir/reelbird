@@ -9,7 +9,7 @@ const { migrate } = await import("../src/migrate");
 const { app } = await import("../src/index");
 const { R2 } = await import("../src/r2");
 const { config } = await import("../src/config");
-const { signPayload, verifySignature, qualifies, billing, checkoutParams, createCheckoutURL, isProCheckout } = await import("../src/billing");
+const { box } = await import("./setup");
 const { captured } = await import("../src/mail");
 const { ShortIDForTest } = { ShortIDForTest: () => {
   const a = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -278,196 +278,78 @@ test("signing out revokes the app token", async () => {
 
 // MARK: Billing
 
-const stripeEvent = async (type: string, object: object, id = "evt_" + crypto.randomUUID().replaceAll("-", "")) => {
-  return tiffinDelivery({ id, type, data: { object } });
-};
-const PRO = "prod_VTSee5NkgzYUpl", PRO_LINK = "plink_1Un7eSBbj7zje3qW51i9QkVP", DONATION = "prod_VKMxHgIqwzOiCj";
-const sub = (id: string, customer: string, status: string, product = PRO, amount = 1000) => ({
-  id, object: "subscription", customer, status,
-  items: { data: [{ quantity: 1, current_period_end: 1_800_000_000, price: { unit_amount: amount, currency: "usd", product, recurring: { interval: "month" } } }] },
-});
-const checkout = (customer: string, subscription: string, extra: object = {}) => ({
-  object: "checkout.session", mode: "subscription", customer, subscription, payment_link: PRO_LINK,
-  payment_status: "paid", amount_total: 1000, currency: "usd", ...extra,
-});
 const plan = async (bearer: string) => (await (await call("/api/me", { bearer })).json()).plan;
 
-test("signatures: Stripe's scheme, within five minutes", () => {
-  const body = '{"a":1}';
-  const now = Date.now();
-  expect(verifySignature(body, signPayload(body, "s", Math.floor(now / 1000)), "s", now)).toBe(true);
-  expect(verifySignature(body, signPayload(body, "other"), "s")).toBe(false);
-  expect(verifySignature(body + " ", signPayload(body, "s"), "s")).toBe(false);
-  expect(verifySignature(body, signPayload(body, "s", Math.floor(now / 1000) - 600), "s", now)).toBe(false);
-  expect(verifySignature(body, undefined, "s")).toBe(false);
-});
+/** Reelbird Pro as the box reports it, for this account (or nothing). */
+const buy = async (email: string, grant: object | null = {}) => {
+  const q = db();
+  const [u] = await q`select id from users where email = ${email}`;
+  await q.end();
+  const pro = { name: "pro", offer: "pro", order: "order_1", quantity: 1, renews: true, until: new Date(Date.now() + 30 * 86_400_000).toISOString() };
+  box.open.set(`account:${u!.id}`, grant ? [{ ...pro, ...grant }] : []);
+  return `account:${u!.id}`;
+};
 
-test("only an active Reelbird Pro subscription makes Pro", () => {
-  expect(qualifies({ status: "active", product_id: PRO })).toBe(true);
-  expect(qualifies({ status: "trialing", product_id: PRO })).toBe(true);
-  expect(qualifies({ status: "past_due", product_id: PRO })).toBe(false);
-  expect(qualifies({ status: "canceled", product_id: PRO })).toBe(false);
-  expect(qualifies({ status: "active", product_id: DONATION })).toBe(false);
-  expect(qualifies({ status: "active", product_id: null })).toBe(false);
-});
-
-test("paying through the Pro link makes the account Pro; cancelling ends it", async () => {
+test("/upgrade opens a checkout for this account; paying makes it Pro and cancelling ends it", async () => {
   const carol = await appLogin("carol@example.com");
-  const me = await (await call("/api/me", { bearer: carol.token })).json();
-  expect(me.upgradeURL).toBe(`${base}/upgrade`);
+  expect((await (await call("/api/me", { bearer: carol.token })).json()).upgradeURL).toBe(`${base}/upgrade`);
+  expect(await plan(carol.token)).toBe("free");
+  expect(await (await call("/account", { cookie: carol.cookie })).text()).toContain("$10");
 
-  // /upgrade sends the signed-in person to the Pro Payment Link, tagged with their account.
   const up = await call("/upgrade", { cookie: carol.cookie });
-  expect(up.status).toBe(302);
-  const link = new URL(up.headers.get("location")!);
-  expect(link.toString()).toStartWith("https://buy.stripe.com/aFaeVc2NWfdIeBp0vV3ks0a?");
-  const ref = link.searchParams.get("client_reference_id")!;
-  expect(link.searchParams.get("prefilled_email")).toBe("carol@example.com");
+  expect(up.headers.get("location")).toBe("https://checkout.stripe.com/c/checkout/test");
+  const account = await buy("carol@example.com");
+  expect(box.asked.at(-1)!).toMatchObject({ path: "checkout", body: { offer: "pro", for: account, email: "carol@example.com", back: "/account" } });
 
-  // The subscription event can come first: nothing to link yet.
-  expect((await stripeEvent("customer.subscription.created", sub("sub_carol", "cus_carol", "active"))).status).toBe(200);
-  expect(await plan(carol.token)).toBe("free");
-  // Checkout links the customer to the account → Pro.
-  expect((await stripeEvent("checkout.session.completed", checkout("cus_carol", "sub_carol", { client_reference_id: ref, customer_details: { email: "carol@example.com" } }))).status).toBe(200);
   expect(await plan(carol.token)).toBe("pro");
-  // Stripe sends the buyer back to /account?welcome=pro&session_id=cs_… (the link's After payment redirect). That
-  // address must answer with the page, not a redirect: Tiffin's analytics credits the payment to the visit that
-  // comes back with the Checkout Session id, and only a page view that answers 2xx counts.
-  const back = await call("/account?welcome=pro&session_id=cs_live_a1b2c3d4", { cookie: carol.cookie });
+  const back = await call("/account?session_id=cs_live_a1b2c3d4", { cookie: carol.cookie });
   expect(back.status).toBe(200);
-  expect(await back.text()).toContain("Welcome to Pro");
+  const page = await back.text();
+  expect(page).toContain("Welcome to Pro");
+  expect(page).toContain("Manage billing");
+  expect(page).not.toContain("$10");
   expect((await call("/upgrade", { cookie: carol.cookie })).headers.get("location")).toBe("/account");
-  expect(await (await call("/account", { cookie: carol.cookie })).text()).toContain("Manage billing");
-  expect((await call("/billing", { cookie: carol.cookie })).headers.get("location")).toContain("billing.stripe.com/p/login/test_portal?prefilled_email=carol%40example.com");
+  expect((await call("/billing", { cookie: carol.cookie })).headers.get("location")).toBe("https://checkout.stripe.com/c/manage/test");
+  expect(box.asked.at(-1)!).toMatchObject({ path: "manage", body: { for: account } });
 
-  // Payment fails → past_due → no Pro; paid again → Pro; cancelled → no Pro.
-  await stripeEvent("customer.subscription.updated", sub("sub_carol", "cus_carol", "past_due"));
+  await buy("carol@example.com", null);
   expect(await plan(carol.token)).toBe("free");
-  await stripeEvent("customer.subscription.updated", sub("sub_carol", "cus_carol", "active"));
-  expect(await plan(carol.token)).toBe("pro");
-  await stripeEvent("customer.subscription.deleted", sub("sub_carol", "cus_carol", "canceled"));
-  expect(await plan(carol.token)).toBe("free");
+  expect((await call("/billing", { cookie: carol.cookie })).headers.get("location")).toBe("/account");
 });
 
-test("legacy $5 subscriptions retain Pro on renewal, including a delayed old link checkout", async () => {
-  const cookie = await webLogin("legacy@example.com");
-  const account = async () => (await call("/account", { cookie })).text();
-  expect(await account()).toContain("$10");
-  const ref = new URL((await call("/upgrade", { cookie })).headers.get("location")!).searchParams.get("client_reference_id")!;
-  await stripeEvent("checkout.session.completed", checkout("cus_legacy", "sub_legacy", {
-    payment_link: "plink_1USVjtBbj7zje3qW3ZISlMYw", amount_total: 500, client_reference_id: ref,
-  }));
-  expect(await account()).toContain("Manage billing");
-  expect((await stripeEvent("customer.subscription.updated", sub("sub_legacy", "cus_legacy", "active", PRO, 500))).status).toBe(200);
-  expect((await call("/upgrade", { cookie })).headers.get("location")).toBe("/account");
-  expect(await account()).not.toContain("$10");
-});
-
-test("open-source support tiers and other links grant nothing", async () => {
+test("nothing but the box makes Pro: not the return address, not somebody else's purchase", async () => {
   const dan = await appLogin("dan@example.com");
-  // A checkout through a donation link, even with Dan's account reference, links nothing.
-  const ref = new URL((await call("/upgrade", { cookie: dan.cookie })).headers.get("location")!).searchParams.get("client_reference_id")!;
-  await stripeEvent("checkout.session.completed", checkout("cus_dan", "sub_dan_donation", { payment_link: "plink_1UJiDnBbj7zje3qWA0UXs9Hn", client_reference_id: ref, customer_details: { email: "dan@example.com" } }));
-  await stripeEvent("customer.subscription.created", sub("sub_dan_donation", "cus_dan", "active", DONATION));
+  await buy("carol@example.com");
+  const page = await (await call("/account?session_id=cs_live_made_up&welcome=pro", { cookie: dan.cookie })).text();
+  expect(page).not.toContain("Welcome to Pro");
+  expect(await plan(dan.token)).toBe("free");
+  await buy("dan@example.com", { name: "other", offer: "other" });
   expect(await plan(dan.token)).toBe("free");
 });
 
-test("/upgrade asks Stripe for a Reelbird-branded Checkout Session; checkouts from it make Pro", async () => {
-  const p = checkoutParams({ id: "00000000-0000-4000-8000-000000000001", email: "gil@example.com" });
-  expect(p.get("mode")).toBe("subscription");
-  expect(p.get("line_items[0][price]")).toBe("price_1Un7eKBbj7zje3qWw6lAZBY3");
-  expect(p.get("client_reference_id")).toBe("00000000-0000-4000-8000-000000000001");
-  expect(p.get("customer_email")).toBe("gil@example.com");
-  expect(p.get("metadata[app]")).toBe("reelbird");
-  expect(p.get("subscription_data[metadata][app]")).toBe("reelbird");
-  expect(p.get("success_url")).toBe(`${base}/account?welcome=pro&session_id={CHECKOUT_SESSION_ID}`);
-  expect(p.get("branding_settings[display_name]")).toBe("Reelbird");
-  expect(p.get("branding_settings[icon][url]")).toMatch(new RegExp(`^${base}/assets/icon-512`));
-  expect(p.get("branding_settings[button_color]")).toBe("#ff5a36");
+test("a failed payment keeps Pro while the card is tried again, and asks for a new one", async () => {
+  const gus = await appLogin("gus@example.com");
+  await buy("gus@example.com", { failing: true });
+  expect(await plan(gus.token)).toBe("pro");
+  const page = await (await call("/account", { cookie: gus.cookie })).text();
+  expect(page).toContain("Manage billing");
+  expect(page).toContain("Your last payment didn't go through");
+});
 
-  const key = billing.secretKey;
+test("while the box can't answer, somebody with Pro keeps it", async () => {
+  const hal = await appLogin("hal@example.com");
+  await buy("hal@example.com");
+  expect(await plan(hal.token)).toBe("pro");
+  box.down = true;
   try {
-    billing.secretKey = null;
-    expect(await createCheckoutURL({ id: "x", email: "gil@example.com" })).toBeNull();
-    billing.secretKey = "rk_test_x";
-    const ok = (async () => Response.json({ url: "https://checkout.stripe.com/c/pay/cs_test_1" })) as unknown as typeof fetch;
-    expect(await createCheckoutURL({ id: "x", email: "gil@example.com" }, ok)).toBe("https://checkout.stripe.com/c/pay/cs_test_1");
-    const bad = (async () => Response.json({ error: { code: "resource_missing" } }, { status: 400 })) as unknown as typeof fetch;
-    expect(await createCheckoutURL({ id: "x", email: "gil@example.com" }, bad)).toBeNull();
+    expect(await plan(hal.token)).toBe("pro");
   } finally {
-    billing.secretKey = key;
+    box.down = false;
   }
+}, 15_000);
 
-  expect(isProCheckout({ payment_link: PRO_LINK })).toBe(true);
-  expect(isProCheckout({ payment_link: null, metadata: { app: "reelbird" } })).toBe(true);
-  expect(isProCheckout({ payment_link: null, metadata: { app: "dibs" } })).toBe(false);
-  expect(isProCheckout({ payment_link: "plink_1UJiDnBbj7zje3qWA0UXs9Hn", metadata: { app: "reelbird" } })).toBe(false);
-
-  const gil = await appLogin("gil@example.com");
-  const ref = new URL((await call("/upgrade", { cookie: gil.cookie })).headers.get("location")!).searchParams.get("client_reference_id")!;
-  await stripeEvent("checkout.session.completed", checkout("cus_gil", "sub_gil", { payment_link: null, metadata: { app: "reelbird", plan: "pro" }, client_reference_id: ref }));
-  expect(await plan(gil.token)).toBe("pro");
-});
-
-test("a 100%-off code (no payment required) makes Pro even before the subscription event", async () => {
-  const fay = await appLogin("fay@example.com");
-  const ref = new URL((await call("/upgrade", { cookie: fay.cookie })).headers.get("location")!).searchParams.get("client_reference_id")!;
-  await stripeEvent("checkout.session.completed", checkout("cus_fay", "sub_fay", { client_reference_id: ref, payment_status: "no_payment_required", amount_total: 0 }));
-  expect(await plan(fay.token)).toBe("pro");
-});
-
-test("a payment made before signing up turns into Pro at sign-in", async () => {
-  await stripeEvent("checkout.session.completed", checkout("cus_erin", "sub_erin", { customer_details: { email: "erin@example.com" } }));
-  await stripeEvent("customer.subscription.created", sub("sub_erin", "cus_erin", "active"));
-  const erin = await appLogin("Erin@Example.com");
-  expect(await plan(erin.token)).toBe("pro");
-});
-
-test("billing events: the old Stripe route is gone, bad signatures are refused, repeats are ignored", async () => {
-  const forgedEvent = { id: "evt_forged", type: "customer.subscription.created", data: { object: sub("sub_f", "cus_f", "active") } };
-  expect((await call("/stripe/webhook", { method: "POST", body: JSON.stringify(forgedEvent) })).status).toBe(404);
-  expect((await tiffinDelivery(forgedEvent, "wrong")).status).toBe(401);
-  const again = await stripeEvent("customer.subscription.updated", sub("sub_erin", "cus_erin", "active"), "evt_same");
-  expect(again.status).toBe(200);
-  expect(await (await stripeEvent("customer.subscription.updated", sub("sub_erin", "cus_erin", "canceled"), "evt_same")).json()).toMatchObject({ duplicate: true });
-});
-
-// The Tiffin box delivers the same Stripe events to /stripe/event, in a box-signed envelope.
-const tiffinDelivery = (event: object, secret = process.env.TIFFIN_QUEUE_SIGNING_SECRET!) => {
-  // As the box sends it: a job on the _hooks queue whose payload is the inbox's event.
-  const body = JSON.stringify({ type: "job", id: "job_1", queue: "_hooks", attempt: 1, payload: { id: "hook_" + crypto.randomUUID(), source: "gpthotline", provider: "stripe",
-    eventId: (event as { id: string }).id, type: (event as { type: string }).type, receivedAt: new Date().toISOString(), routing: { key: "reelbird", via: "metadata" }, event } });
-  return call("/stripe/event", { method: "POST", body, headers: { "tiffin-signature": signPayload(body, secret), "content-type": "application/json" } });
-};
-
-test("hooks inbox: a box-signed event is applied; the same event again is a duplicate", async () => {
-  const ivy = await appLogin("ivy@example.com");
-  const q = db();
-  const [u] = await q`select id from users where email = 'ivy@example.com'`;
-  await q.end();
-  // Checkout links Ivy's account to the customer and makes her Pro (sent to the new route, signed by the box).
-  const checkoutEvent = { id: "evt_ivy_checkout", type: "checkout.session.completed", created: 7000,
-    data: { object: checkout("cus_ivy", "sub_ivy", { client_reference_id: u!.id, metadata: { app: "reelbird", plan: "pro" } }) } };
-  expect((await tiffinDelivery(checkoutEvent)).status).toBe(200);
-  expect(await plan(ivy.token)).toBe("pro");
-  // One cancellation, delivered twice: applied once, and the plan follows it.
-  const cancel = { id: "evt_ivy_cancel", type: "customer.subscription.deleted", created: 7001, data: { object: sub("sub_ivy", "cus_ivy", "canceled") } };
-  expect(await (await tiffinDelivery(cancel)).json()).toEqual({ received: true });
-  expect(await (await stripeEvent("customer.subscription.deleted", cancel.data.object, cancel.id)).json()).toMatchObject({ duplicate: true });
-  expect(await plan(ivy.token)).toBe("free");
-  // Sent again through the box, it is still a duplicate.
-  expect(await (await tiffinDelivery(cancel)).json()).toMatchObject({ duplicate: true });
-});
-
-test("hooks inbox: refuses Stripe's signature and bad box signatures, and stops retries for a delivery with no event", async () => {
-  const payload = JSON.stringify({ type: "job", queue: "_hooks", payload: { id: "hook_x", event: { id: "evt_nope", type: "customer.subscription.created", data: { object: sub("sub_n", "cus_n", "active") } } } });
-  // Stripe's signature is not the box's: this route checks the box only.
-  const stripeSigned = await call("/stripe/event", { method: "POST", body: payload, headers: { "tiffin-signature": signPayload(payload, ["whsec", "test", "reelbird"].join("_")) } });
-  expect(stripeSigned.status).toBe(401);
-  expect((await tiffinDelivery(JSON.parse(payload).payload.event, "wrong")).status).toBe(401);
-  const noEvent = JSON.stringify({ type: "job", queue: "_hooks", payload: { id: "hook_empty" } });
-  const r = await call("/stripe/event", { method: "POST", body: noEvent, headers: { "tiffin-signature": signPayload(noEvent, process.env.TIFFIN_QUEUE_SIGNING_SECRET!) } });
-  expect(r.status).toBe(489);
+test("the old Stripe routes are gone", async () => {
+  for (const path of ["/stripe/webhook", "/stripe/event"]) expect((await call(path, { method: "POST", body: "{}" })).status).toBe(404);
 });
 
 test("pages: brand assets are served with long caching; the home page sends signed-in people to their links", async () => {
@@ -547,46 +429,6 @@ test("links can be deleted from the browser", async () => {
   expect((await call(`/account/s/${id}/delete`, { method: "POST", cookie: erin2.cookie, headers: { origin: "https://evil.example" } })).status).toBe(403);
 });
 
-test("billing: an older event can't undo a newer one; a failed event leaves no trace", async () => {
-  const hal = await appLogin("hal@example.com");
-  const me = await (await call("/api/me", { bearer: hal.token })).json();
-  expect(me.plan).toBe("free");
-  const q = db();
-  const [u] = await q`select id from users where email = 'hal@example.com'`;
-  await q.end();
-  const event = (type: string, object: object, created: number, id = "evt_" + crypto.randomUUID().replaceAll("-", "")) => {
-    return tiffinDelivery({ id, type, created, data: { object } });
-  };
-  await event("checkout.session.completed", checkout("cus_hal", "sub_hal", { client_reference_id: u!.id }), 1000);
-  await event("customer.subscription.created", sub("sub_hal", "cus_hal", "active"), 1001);
-  await event("customer.subscription.deleted", sub("sub_hal", "cus_hal", "canceled"), 1003);
-  // Delivered late: the "active" update from before the cancellation.
-  await event("customer.subscription.updated", sub("sub_hal", "cus_hal", "active"), 1002);
-  expect(await plan(hal.token)).toBe("free");
-
-  // An event whose effects fail isn't recorded, so Stripe's retry runs it in full.
-  const id = "evt_fail_once";
-  const bad = { ...sub("sub_hal2", "cus_hal", "active"), status: null }; // violates a NOT NULL: the effects fail
-  const r1 = await event("customer.subscription.created", bad, 2000, id);
-  expect(r1.status).toBe(500);
-  const r2 = await event("customer.subscription.created", sub("sub_hal2", "cus_hal", "active"), 2000, id);
-  expect(await r2.json()).toEqual({ received: true });
-  expect(await plan(hal.token)).toBe("pro");
-});
-
-test("a failed payment still shows billing, so the card can be fixed", async () => {
-  const gus = await appLogin("gus@example.com");
-  const q = db();
-  const [u] = await q`select id from users where email = 'gus@example.com'`;
-  await q.end();
-  await stripeEvent("checkout.session.completed", checkout("cus_gus", "sub_gus", { client_reference_id: u!.id }));
-  await stripeEvent("customer.subscription.updated", sub("sub_gus", "cus_gus", "past_due"));
-  expect(await plan(gus.token)).toBe("free");
-  const page = await (await call("/account", { cookie: gus.cookie })).text();
-  expect(page).toContain("Manage billing");
-  expect(page).toContain("Your last payment didn't go through");
-});
-
 test("report page, readiness, and sign-in rate limits", async () => {
   const r = await (await call("/report?link=MyR3jLKo9BGwGW")).text();
   expect(r).toContain("mailto:hello@reelbird.app");
@@ -600,7 +442,7 @@ test("report page, readiness, and sign-in rate limits", async () => {
   // A spoofed first entry doesn't dodge it: the proxy's (last) entry is the one that counts.
   const spoofed = await call("/api/device", { ...json({}), headers: { "x-forwarded-for": "10.9.9.9, 192.0.2.99", "content-type": "application/json" } });
   expect(spoofed.status).toBe(429);
-  expect((await call("/stripe/event", { method: "POST", body: "x".repeat(300 * 1024) })).status).toBe(413);
+  expect((await call("/e", { method: "POST", body: "x".repeat(300 * 1024) })).status).toBe(413);
 });
 
 test("deleting a link deletes its view records; an operator takedown does the same", async () => {
@@ -629,36 +471,6 @@ test("sign-in never redirects off the site", async () => {
     expect(r.headers.get("location")).toBe("/account");
   }
   expect((await call(`/login?next=${encodeURIComponent("/account/s/x")}`, { cookie: jo })).headers.get("location")).toBe("/account/s/x");
-});
-
-test("a checkout with someone else's email can't take over their billing link", async () => {
-  const kim = await appLogin("kim@example.com");
-  const q = db();
-  const [u] = await q`select id from users where email = 'kim@example.com'`;
-  await stripeEvent("checkout.session.completed", checkout("cus_kim", "sub_kim", { client_reference_id: u!.id }));
-  await stripeEvent("customer.subscription.created", sub("sub_kim", "cus_kim", "active"));
-  expect(await plan(kim.token)).toBe("pro");
-  // Someone else pays through the public link, typing kim's address.
-  await stripeEvent("checkout.session.completed", checkout("cus_mallory", "sub_mallory", { customer_details: { email: "kim@example.com" } }));
-  await stripeEvent("customer.subscription.deleted", sub("sub_mallory", "cus_mallory", "canceled"));
-  const [row] = await q`select stripe_customer_id from users where id = ${u!.id}`;
-  expect(row!.stripe_customer_id).toBe("cus_kim");
-  expect(await plan(kim.token)).toBe("pro");
-  await q.end();
-});
-
-test("same-second subscription events: the later stage wins", async () => {
-  const lee = await appLogin("lee@example.com");
-  const q = db();
-  const [u] = await q`select id from users where email = 'lee@example.com'`;
-  await q.end();
-  const event = (type: string, object: object, created: number) => {
-    return tiffinDelivery({ id: "evt_" + crypto.randomUUID().replaceAll("-", ""), type, created, data: { object } });
-  };
-  await event("checkout.session.completed", checkout("cus_lee", "sub_lee", { client_reference_id: u!.id }), 5000);
-  await event("customer.subscription.updated", sub("sub_lee", "cus_lee", "active"), 5001);
-  await event("customer.subscription.created", sub("sub_lee", "cus_lee", "incomplete"), 5001);
-  expect(await plan(lee.token)).toBe("pro");
 });
 
 test("gateway: only media types redirect, with our content type; bad paths are 404s", async () => {

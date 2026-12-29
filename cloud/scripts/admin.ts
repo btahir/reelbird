@@ -1,7 +1,7 @@
 // Operator tasks, run where DATABASE_URL and R2_* point at the service (e.g. `tiffin run` on the box):
 //   bun scripts/admin.ts takedown <share id>       remove a reported link and its files now
 //   bun scripts/admin.ts delete-account <email>    delete an account on request: links, files, sign-ins
-// Stripe isn't touched: cancel a subscription in the Stripe Dashboard first.
+// End a subscription first: tiffin payments orders reelbird --find <email>, then tiffin payments end.
 import { sql } from "../src/db";
 import { takeDown } from "../src/shares";
 

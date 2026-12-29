@@ -28,15 +28,19 @@ export default {
       watch: ["cloud/**"],
     },
   },
-  // Stripe events from the box's shared "gpthotline" source (metadata.app = reelbird, or the reelbird product
-  // for objects with no tag): revenue analytics on the box, and delivered to /stripe/event for billing.
-  hooks: {
-    stripe: { source: "gpthotline", match: "reelbird", products: ["prod_VTSee5NkgzYUpl"], app: "cloud", path: "/stripe/event" },
-  },
   services: {
     email: { from: "hello@reelbird.app" },
+    // Reelbird Pro, sold by ShipTiffin's Cash Register to a Reelbird account (cloud/src/billing.ts).
+    // People who subscribed before December 2026 keep their $5 a month.
+    payments: {
+      name: "Reelbird",
+      icon: "/icon-512.png",
+      color: "#ff5a36",
+      codes: true,
+      offers: { pro: { name: "Reelbird Pro", price: "10 USD / month", server: true } },
+    },
     analytics: {
-      // Marketing attribution: campaign tags and, with Stripe connected (Analytics › Revenue), which
+      // Marketing attribution: campaign tags and, with payments connected (Analytics › Revenue), which
       // source each payment came from. The first-visit cookie remembers the first source for 90 days
       // and is never set in the EU, EEA or UK. /privacy/ describes it.
       attribution: { firstVisitCookie: "outside-eu" },

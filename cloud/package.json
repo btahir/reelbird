@@ -10,6 +10,7 @@
     "check": "tsc -p ."
   },
   "dependencies": {
+    "@shiptiffin/sdk": "file:./vendor/shiptiffin-sdk-0.6.0.tgz",
     "hono": "4.13.13",
     "nodemailer": "10.0.16",
     "postgres": "3.4.9"

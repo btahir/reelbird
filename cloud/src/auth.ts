@@ -11,8 +11,14 @@ import type { Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { config, type Plan } from "./config";
 import { sql } from "./db";
+import { subscription } from "./billing";
+import type { Grant } from "@shiptiffin/sdk/payments";
 
-export type User = { id: string; email: string; plan: Plan };
+export type Account = { id: string; email: string };
+export type User = Account & { plan: Plan; grant: Grant | null };
+
+/** An account with what it has paid for. */
+const withPlan = async (a: Account): Promise<User> => ({ ...a, ...(await subscription(a.id)) });
 
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const token = (bytes = 32) => randomBytes(bytes).toString("base64url");
@@ -21,12 +27,12 @@ const WEB_COOKIE = "rb_session";
 const WEB_DAYS = 30;
 const APP_DAYS = 365;
 
-export async function userByEmail(email: string): Promise<User> {
+export async function userByEmail(email: string): Promise<Account> {
   const clean = email.trim().toLowerCase();
-  const [u] = await sql<User[]>`
+  const [u] = await sql<Account[]>`
     insert into users (email) values (${clean})
     on conflict (email) do update set email = excluded.email
-    returning id, email, plan`;
+    returning id, email`;
   return u;
 }
 
@@ -39,12 +45,12 @@ async function createSession(userId: string, kind: "web" | "app", name: string |
 
 async function userForToken(t: string | undefined, kind: "web" | "app"): Promise<User | null> {
   if (!t) return null;
-  const [u] = await sql<User[]>`
+  const [u] = await sql<Account[]>`
     update sessions s set last_used_at = now()
     from users u
     where s.token_hash = ${hash(t)} and s.kind = ${kind} and s.expires_at > now() and u.id = s.user_id
-    returning u.id, u.email, u.plan`;
-  return u ?? null;
+    returning u.id, u.email`;
+  return u ? withPlan(u) : null;
 }
 
 // MARK: Browser
@@ -164,8 +170,8 @@ export async function exchangeDevice(deviceCode: string): Promise<{ status: "pen
   const deleted = await sql`delete from device_codes where device_code_hash = ${hash(deviceCode)} returning 1`;
   if (!deleted.length) return { status: "expired" }; // another poll won the race
   const t = await createSession(d.user_id, "app", d.name, APP_DAYS);
-  const [u] = await sql<User[]>`select id, email, plan from users where id = ${d.user_id}`;
-  return { status: "ok", token: t, user: u };
+  const [u] = await sql<Account[]>`select id, email from users where id = ${d.user_id}`;
+  return { status: "ok", token: t, user: await withPlan(u) };
 }
 
 // MARK: Emailed sign-in links
@@ -191,7 +197,7 @@ export async function loginLinkValid(t: string) {
 }
 
 /** Spends a link: the account (made on first sign-in) and where to go next. */
-export async function useLoginLink(t: string): Promise<{ user: User; next: string } | null> {
+export async function useLoginLink(t: string): Promise<{ user: Account; next: string } | null> {
   const [l] = await sql<{ email: string; next: string }[]>`
     update login_links set used_at = now()
     where token_hash = ${hash(t)} and used_at is null and expires_at > now()

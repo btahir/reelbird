@@ -7,12 +7,11 @@ Reelbird Pro: hosted share links and view analytics, $10/month. Optional: sharin
 - **Uploads** come from the app, using the same code as for your own bucket. The server hands out R2 temporary keys limited to one share's folder (`r/<id>/`), valid for an hour and signed locally.
 - **Analytics** come from `/e.js`, which the server adds to the viewer page. It has no cookies. A viewer is a daily hash of IP, browser and link. It records views, unique viewers, a retention curve (2-second chunks), sources and devices. The owner's own views and link-preview bots don't count.
 - **Pro only.** Hosted links need Reelbird Pro ($10/month): unlimited links, 100 GB and full analytics. There is no free hosted tier; sharing to your own bucket is the free option. An account without Pro can sign in and pay, and its existing links keep playing. An upload that was in progress (touched in the last day) may finish, but it can't create or update links. In development, `/dev/plan` (or `reelbird cloud plan pro`) switches Pro on and off.
-- **Billing** uses one Stripe product, branded Checkout and a fallback Payment Link:
-  - `/upgrade` sends a signed-in person to a Reelbird-branded Stripe Checkout Session (name, icon and coral button in `branding_settings`, `metadata.app=reelbird`), created with the restricted `STRIPE_SECRET_KEY` (Checkout Sessions write, shared with the other gpthotline apps). A Payment Link would show the shared account's name, GPT Hotline. Without the key, or if Stripe errors, it falls back to the Reelbird Pro Payment Link (`STRIPE_PRO_LINK`, default `buy.stripe.com/aFaeVc2NWfdIeBp0vV3ks0a`, ID `plink_1Un7eSBbj7zje3qW51i9QkVP`). The link is tagged with `client_reference_id` and `prefilled_email`, and after payment it returns to `https://watch.reelbird.app/account?welcome=pro&session_id={CHECKOUT_SESSION_ID}`.
-  - The `session_id` is for revenue attribution (Stripe fills in the id). Tiffin's analytics, connected to Stripe, credits a payment to the visit that comes back to one of the project's pages with `?session_id=cs_…`, so the payment gets that visit's source, first page and country. It can't use `client_reference_id`: it only matches ids of Tiffin sign-in accounts, and ours are our own. `/account` answers the return with the page itself (a redirect wouldn't count as a page view); a test checks it.
-  - `POST /stripe/event` gets Stripe events from the Tiffin box's hooks inbox, routed by the box (`metadata.app = reelbird` or the Pro product) and signed with `TIFFIN_QUEUE_SIGNING_SECRET` (`Tiffin-Signature`). Each event id is applied once. It only acts on checkouts from `/upgrade` (our sessions, the current link or delayed events from the old link) and on subscriptions to the Reelbird Pro product (`prod_VTSee5NkgzYUpl`, $10/month price `price_1Un7eKBbj7zje3qWw6lAZBY3`). Existing subscriptions keep their $5/month price (`price_1USVjUBbj7zje3qWrQ56SdEO`). The account is Pro while that subscription is active or trialing. The open-source support tiers and anything else on the Stripe account are ignored.
-  - Someone who pays through the link before having an account gets Pro when they sign in with the same email.
-  - `/billing` opens Stripe's no-code customer portal (`STRIPE_PORTAL_LINK`).
+- **Billing** is ShipTiffin's Cash Register (`services.payments` in `tiffin.config.ts`): there is no Stripe code or key here.
+  - `/upgrade` opens the payment page for the signed-in account and comes back to `/account?session_id=…`. `/billing` opens the page to change the card, see invoices or cancel.
+  - A subscription belongs to `account:<id>`. `src/billing.ts` asks the box what is open each time an account is loaded, so nothing about payments is stored here. While a failed card is tried again, Pro stays on.
+  - People who subscribed before December 2026 keep their $5 a month; new subscriptions are $10.
+  - The `subscriptions`, `stripe_events` and `stripe_customers` tables and `users.stripe_customer_id` are from before. Nothing reads them.
 - **Sign-in:** the app and CLI use a device code. The person approves it in the browser and the app receives a token (only its SHA-256 is stored).
   - The browser signs in with an emailed link that works once, for 15 minutes. Opening the link shows a button, and only the button signs in, so mail scanners can't use it up.
   - There's a limit of 5 links per address per 15 minutes, and 10 sign-in emails per IP per hour.
@@ -65,8 +64,7 @@ bun test        # end to end against the dev bucket and reelbird_cloud_test
 ## Operating it
 
 - **Deleting** a link stops it at once; its files and view records are purged, retried every 5 minutes until R2 confirms, and purged once more after any upload keys have expired.
-- **Reports** come to `hello@reelbird.app` from `/report` and the Report link on every hosted page. `bun scripts/admin.ts takedown <id>` removes a link; `bun scripts/admin.ts delete-account <email>` handles an account deletion request (cancel the subscription in Stripe first). Both need the production `DATABASE_URL` and `R2_*`.
-- **Billing**: each webhook's dedupe record and its effects commit in one transaction, and a subscription event older than the one already stored is ignored.
+- **Reports** come to `hello@reelbird.app` from `/report` and the Report link on every hosted page. `bun scripts/admin.ts takedown <id>` removes a link; `bun scripts/admin.ts delete-account <email>` handles an account deletion request (end the subscription first: `tiffin payments end reelbird <order>`). Both need the production `DATABASE_URL` and `R2_*`.
 - **Health**: `/healthz` (process up) and `/readyz` (database answers).
 
 ## Before launch
@@ -75,12 +73,7 @@ bun test        # end to end against the dev bucket and reelbird_cloud_test
 
 - **R2 key.** Replace the dev key with an R2 token limited to the hosted bucket (Object Read & Write). The temporary keys can never exceed their parent key's access.
 - **Email** is done: links are sent from `hello@reelbird.app` through the box's SendGrid relay, with no key of our own. SendGrid verified the domain on Dec 22, 2026; its four DNS records (`s1._domainkey`, `s2._domainkey`, `em5816`, `_dmarc`) are at Namecheap and must stay.
-- **Stripe** is set up in live mode:
-  - Events come through the account's one webhook endpoint, the Tiffin box's hooks inbox (`hooks.stripe` in `tiffin.config.ts`), which delivers Reelbird's to `/stripe/event`. Reelbird's own endpoint was deleted on Nov 30, 2026.
-  - A customer portal configuration "Reelbird Pro" (`bpc_1USXBVBbj7zje3qWnSI9LyWF`) allows cancel at period end, card updates and invoices. Its login link is the default `STRIPE_PORTAL_LINK`.
-  - The Pro Payment Link is the fallback for branded Checkout. Keep its price in sync with `STRIPE_PRO_PRICE`.
-  - Local tests sign box deliveries themselves (`tiffinDelivery` in `test/api.test.ts`).
-  - `/dev/plan` only exists with `DEV=1`.
+- **Payments.** Tests use a stand-in for the box (`test/setup.ts`). `/dev/plan` only exists with `DEV=1`.
 - **Legal.** Done: [terms](https://reelbird.app/terms/), [privacy](https://reelbird.app/privacy/), report link and takedown script.
 - **Deploy.** Add this as an app in the `reelbird` Tiffin project on its own host, e.g. `watch.reelbird.app`. That's an A record at Namecheap, like the site, so no Cloudflare DNS is needed because the bucket is never public. Set the release command to `bun run migrate`, use Tiffin Postgres for `DATABASE_URL` and Valkey for the event rate limit, and run `measureRecent` from a cron instead of `setInterval`. Then point `CloudSettings.defaultServer` at the production URL.
 - **Country.** Countries need a GeoIP lookup (DB-IP Lite, as Tiffin's analytics uses). Today they're empty unless a proxy sends `cf-ipcountry`.

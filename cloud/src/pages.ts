@@ -351,22 +351,21 @@ export function accountPage(
   usage: { activeLinks: number; storageBytes: number },
   lim: { activeLinks: number | null; storageBytes: number },
   shares: { id: string; title: string | null; created_at: Date; bytes: string; views: number; opens: number }[],
-  billingState: { subscribed: boolean; paymentFailed?: boolean; portal: boolean; welcome: boolean; deleted?: boolean } = { subscribed: false, portal: false, welcome: false },
+  notes: { welcome?: boolean; deleted?: boolean } = {},
   macs: { id: string; name: string | null; created_at: Date; last_used_at: Date }[] = [],
 ) {
   const pro = user.plan === "pro";
-  // Billing shows for anyone with a subscription, Pro or not: a failed payment is when it matters most.
-  const billing = billingState.subscribed && billingState.portal ? `<a class="btn ghost sm" href="/billing">Manage billing</a>` : "";
-  const notice = billingState.paymentFailed && billingState.portal
+  const billing = user.grant ? `<a class="btn ghost sm" href="/billing">Manage billing</a>` : "";
+  const notice = user.grant?.failing
     ? `<div class="welcome" role="alert"><div><h2>Your last payment didn't go through</h2><p>Update your card in <a href="/billing">billing</a> to keep Pro. Your links keep playing either way.</p></div></div>`
-    : billingState.deleted ? `<p class="note" role="status" style="margin:0 0 16px">Link deleted. It stopped working straight away, and its video is being removed.</p>` : "";
+    : notes.deleted ? `<p class="note" role="status" style="margin:0 0 16px">Link deleted. It stopped working straight away, and its video is being removed.</p>` : "";
   const devPlan = config.dev
     ? `<form method="post" action="/dev/plan" style="margin:0"><input type="hidden" name="plan" value="${pro ? "free" : "pro"}"><button class="btn ghost sm" type="submit">Dev: ${pro ? "end Pro" : "start Pro"}</button></form>`
     : "";
-  const welcome = billingState.welcome
+  const welcome = notes.welcome
     ? pro
       ? `<div class="welcome" role="status">${MASCOT.celebrating}<div><h2>Welcome to Pro</h2><p>Thank you for supporting Reelbird. Press Share on any recording; its link shows up here with its views.</p><p>No Reelbird on this Mac yet? <a href="${SITE}/download/">Download it</a>, free, then sign in from Share › Reelbird Pro with this email address.</p></div></div>`
-      : `<div class="welcome" role="status"><div><h2>Finishing up…</h2><p>Stripe is confirming the payment. <a href="/account?welcome=pro">Refresh</a> in a few seconds.</p></div></div>`
+      : `<div class="welcome" role="status"><div><h2>Finishing up…</h2><p>We are waiting for the payment to be confirmed. <a href="">Refresh</a> in a few seconds.</p></div></div>`
     : "";
   const pct = lim.storageBytes ? Math.min(100, (usage.storageBytes / lim.storageBytes) * 100) : 0;
   const facts = pro
